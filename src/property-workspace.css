@@ -1,0 +1,242 @@
+/* Map-led property search: compact controls and an independently scrolling list. */
+.lp-app { --lp-accent: #147d64; --lp-green: #147d64; --lp-ink: #24302e; --lp-line: #e3e7e6; }
+.lp-header { height: 64px; min-height: 64px; padding: 0 22px; gap: 24px; }
+.lp-brand { gap: 8px; }
+.lp-brand>span:first-child { width: 31px; height: 34px; border: 0; border-radius: 6px; background: #147d64; color: #fff; }
+.lp-brand>span:first-child svg { width: 22px; }
+.lp-brand-name { font-size: 20px; letter-spacing: -.7px; }
+.lp-brand-name small { font-size: 9px; margin-top: 2px; color: #7c8984; }
+.lp-searchbar { height: 40px; width: min(570px, 48vw); padding: 0 0 0 12px; border-radius: 5px; box-shadow: none; border-color: #cad3cf; }
+.lp-searchbar:focus-within { border-color: #147d64; box-shadow: 0 0 0 1px #147d64; }
+.lp-searchbar b { display: none; }
+.lp-searchbar input, .lp-searchbar select { font-size: 12px; }
+.lp-search-region { flex: 0 0 124px; padding-right: 12px; gap: 5px; }
+.lp-search-region>svg { width: 15px; }
+.lp-search-query { padding: 0 12px; }
+.lp-search-budget { flex: 0 0 118px; padding: 0 10px; height: 24px; }
+.lp-search-budget small { font-size: 11px; color: #53655c; }
+.lp-search-submit { width: 40px; height: 38px; border-radius: 0 4px 4px 0; }
+.lp-search-submit:hover { background: #09634d; }
+.lp-header-actions { gap: 8px; }
+.lp-header-actions>button { border-radius: 5px; font-size: 12px; }
+.lp-header-saved, .lp-help { width: 34px; }
+.lp-header-saved[aria-pressed=true] { background: #eaf5f0; }
+.lp-browse-toolbar { top: 64px; height: 52px; min-height: 52px; padding: 8px 22px; gap: 10px; }
+.lp-deal-fixed { padding: 7px 13px; border-radius: 4px; color: #147d64; background: #eaf5f0; font-size: 12px; font-weight: 750; white-space: nowrap; }
+.lp-filter-button { border-radius: 4px; min-height: 34px; padding: 7px 10px; font-size: 12px!important; gap: 5px; order: 2; margin-left: auto; }
+.lp-filter-button b { background: #147d64; }
+.lp-toolbar-scroll { gap: 12px; padding: 1px; }
+.lp-dong-select { border-radius: 4px; }
+.lp-dong-select select { font-size: 12px; padding: 7px 28px 7px 10px; }
+.lp-categories, .lp-quick-filters { gap: 5px; }
+.lp-categories { padding-left: 12px; }
+.lp-categories button, .lp-quick-filters button { border-radius: 4px; padding: 7px 10px; font-size: 12px; border-color: #e0e5e2; }
+.lp-categories button>svg { display: none; }
+.lp-categories button[aria-pressed=true], .lp-quick-filters button[aria-pressed=true] { color: #147d64; background: #edf7f2; border-color: #75b4a1; box-shadow: none; }
+.lp-categories button:hover, .lp-quick-filters button:hover { border-color: #75b4a1; }
+.lp-main, .lp-main.is-detail-view { padding: 0; gap: 0; height: calc(100dvh - 116px); align-items: stretch; }
+.lp-results-panel { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #dce3df; }
+.lp-results-panel[hidden] { display: none; }
+.lp-results-meta { padding: 15px 15px 3px; gap: 5px; flex-shrink: 0; }
+.lp-results-meta h1 { font-size: 16px; font-weight: 700; letter-spacing: -.4px; }
+.lp-results-meta h1 b { color: #147d64; margin-left: 3px; }
+.lp-results-meta>select { font-size: 10px; max-width: 128px; padding: 4px 0; }
+.lp-results-note { padding: 0 15px 12px; margin: 0; border-bottom: 1px solid #e3e8e5; font-size: 10px; flex-shrink: 0; color: #828b86; }
+.lp-list { display: flex; flex-direction: column; gap: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c4d1ca transparent; }
+.lp-card { display: grid; grid-template-columns: minmax(0,1fr) 96px; gap: 12px; padding: 17px 15px 12px; border-bottom: 1px solid #e9edea; flex-shrink: 0; background: #fff; }
+.lp-card:hover, .lp-card:focus-within { background: #f4f9f6; }
+.lp-card-media { grid-column: 2; grid-row: 1; align-self: start; margin-top: 3px; }
+.lp-card-content { grid-column: 1; grid-row: 1; padding: 0; min-width: 0; }
+.lp-card-location { height: 96px; aspect-ratio: 1; border-radius: 4px; }
+.lp-card-location .lp-location-preview { min-height: 0; }
+.lp-card-location .lp-location-caption { font-size: 10px; left: 5px; bottom: 5px; gap: 2px; }
+.lp-card-location .lp-location-caption svg { width: 12px; }
+.lp-card-location .lp-no-photo, .lp-type-tag { display: none; }
+.lp-photo-credit { font-size: 8px; bottom: 4px; left: 4px; padding: 2px 4px; border-radius: 2px; }
+.lp-card-media>.lp-save { width: 26px; height: 26px; right: 4px; top: 4px; border-radius: 4px; background: #fffe; }
+.lp-card-media>.lp-save svg { width: 16px; }
+.lp-card-pricing { margin: 0 0 4px; }
+.lp-card-price { font-size: clamp(16px,1.35vw,21px); line-height: 1.4; letter-spacing: -.6px; }
+.lp-card-price i { font-style: normal; font-weight: 450; padding: 0 3px; color: #738178; }
+.lp-card-open h3 { font-size: 12px; font-weight: 600; color: #3b4740; }
+.lp-card-spec { font-size: 11px; line-height: 1.55; gap: 4px; margin-top: 3px; }
+.lp-card-management { font-size: 11px; color: #606e65; line-height: 1.6; }
+.lp-card-address { color: #7a8980; font-size: 11px; margin-top: 6px; line-height: 1.5; }
+.lp-card-description { font-size: 11px; margin-top: 2px; color: #8a958e; line-height: 1.6; }
+.lp-card-bottom { border: 0; margin-top: 7px; padding: 0; gap: 4px; }
+.lp-card-bottom>span, .lp-compare-add { font-size: 10px!important; }
+.lp-card-bottom>span { gap: 3px; }
+.lp-card-bottom small { font-size: 8px; }
+.lp-card-bottom>span svg { width: 12px; }
+.lp-compare-add { min-height: 26px; gap: 2px; }
+.lp-compare-add svg { width: 12px; }
+.lp-list-footer { padding: 22px 14px; background: #fafbf9; flex-shrink: 0; }
+.lp-list-footer>svg { display: none; }
+.lp-list-footer strong { font-size: 12px; }
+.lp-list-footer p { font-size: 10px; }
+.lp-load-more { flex-shrink: 0; margin: 16px auto; border-color: #cbd9d1!important; border-radius: 4px; padding: 11px 18px; }
+.lp-selection-note { margin: 0; border-radius: 0; font-size: 11px; flex-shrink: 0; background: #edf6f0; }
+.lp-map-panel { position: relative; top: 0; height: 100%; min-height: 0; border: 0; border-radius: 0; }
+.lp-map-topline { padding: 8px 17px; min-height: 38px; height: 38px; flex-shrink: 0; border-bottom: 1px solid #e3e8e5; }
+.lp-map-topline>span { font-size: 11px; color: #5f6f64; }
+.lp-map-topline>label { font-size: 11px; }
+.lp-map-topline input { width: 14px; height: 14px; accent-color: #147d64; }
+.lp-map-pin { border-color: #599c86; border-radius: 5px; color: #14664e; padding: 7px 9px; font-weight: 700; }
+.lp-map-pin.is-cluster { color: #fff; background: #148569ed; border: 2px solid #fff; border-radius: 50%; min-width: 39px; height: 39px; font-size: 13px; box-shadow: 0 2px 5px #234c3340; }
+.lp-map-pin:hover, .lp-map-pin[aria-pressed=true] { background: #12523f; color: white; border-color: white; }
+.lp-map-layers, .lp-map-controls, .lp-map-context, .lp-place-popup, .lp-map-home-note { border-radius: 5px; }
+.lp-map-layers { top: 12px; left: 12px; }
+.lp-map-layers>button { border-radius: 3px; }
+.lp-map-layers>button[aria-pressed=true] { background: #147d64; }
+.lp-map-controls { right: 14px; bottom: 86px; }
+.lp-map-controls button { width: 36px; height: 37px; }
+.lp-map-context { bottom: 24px; left: 12px; right: auto; padding: 10px 12px; max-width: calc(100% - 65px); }
+.lp-map-context small { margin-left: 4px; }
+.lp-home-panel { position: relative; top: 0; height: 100%; max-height: none; border: 0; border-right: 1px solid #dce3df; border-radius: 0; }
+.lp-home-back { min-height: 38px; }
+.lp-home-back>button { min-height: 38px; }
+.lp-home-jump { top: 38px; padding: 0 8px; background: #f6f8f7; }
+.lp-home-jump>button { padding: 11px 6px; }
+.lp-home-content { padding: 0 16px 24px; }
+.lp-home-heading h1 { font-size: 27px; }
+.lp-home-heading .lp-listing-photo.is-large, .lp-home-heading .lp-location-preview.is-large { border-radius: 4px; }
+.lp-home-heading .lp-listing-photo.is-large>img { height: 155px; }
+.lp-home-actions>a, .lp-home-actions>button { border-radius: 4px; }
+.lp-home-actions>a { background: #147d64; border-color: #147d64; }
+.lp-home-section { padding-top: 20px; margin-top: 20px; }
+.lp-home-step { border-radius: 3px; background: #eaf4ee; }
+.lp-nearby-highlights { gap: 7px; }
+.lp-nearby-highlights>button { padding: 11px 10px; border-radius: 5px; background: #f4f8fb; border-color: #e0e9ef; color: #36668b; }
+.lp-nearby-highlights>button:nth-child(2) { background: #f1f7f1; color: #427754; border-color: #deebdf; }
+.lp-nearby-highlights>button:disabled { opacity: .85; }
+.lp-nearby-highlights strong { font-size: 20px; }
+.lp-nearby-highlights span { margin-top: 7px; }
+.lp-nearby-tabs { flex-wrap: wrap; gap: 5px; margin: 14px 0 9px; }
+.lp-nearby-tabs>button { border-radius: 4px; padding: 5px 9px; min-height: 31px; }
+.lp-nearby-tabs>button[aria-pressed=true] { background: #147d64; border-color: #147d64; }
+.lp-nearby-source { font-size: 10px; color: #7e8b82; line-height: 1.7; margin-bottom: 6px; }
+.lp-place-icon { border-radius: 5px; background: #edf4f1; color: #33735c; font-weight: 700; font-size: 12px; }
+.lp-place-icon.is-subway { background: #eaf0fb; color: #4369a7; }
+.lp-place-icon.is-hospital, .lp-place-icon.is-pharmacy { background: #fff0ed; color: #ad6658; }
+.lp-place-icon.is-cafe { background: #f5eee5; color: #917245; }
+.lp-place-copy>small { color: #829086; }
+.lp-nearby-status { font-size: 11px; line-height: 1.7; color: #79877d; }
+.lp-nearby-status p { margin-top: 10px; }
+.lp-nearby-status .is-loading { color: #147d64; }
+.lp-nearby-error { padding: 9px 11px; background: #fff8ed; border-radius: 4px; margin-top: 10px; }
+.lp-nearby-error p { margin: 0; }
+.lp-nearby-error button { margin-top: 6px; padding: 5px 0; color: #816537; text-decoration: underline; }
+.lp-home-method, .lp-home-metrics>div, .lp-home-commute, .lp-home-availability { border-radius: 5px; }
+.lp-home-marker { border-radius: 5px!important; background: #147d64!important; box-shadow: 0 3px 15px #205a3f55; }
+.lp-home-marker::after { border-top-color: #147d64; }
+.lp-poi-filters { top: 12px; left: 12px; max-width: calc(100% - 24px); border-radius: 5px; padding: 4px; gap: 2px; }
+.lp-poi-filters>button { padding: 8px 9px; border-radius: 3px; font-size: 11px; }
+.lp-poi-filters>button[aria-pressed=true] { background: #147d64; }
+.lp-poi-filters>span { padding: 0 7px; font-size: 9px; }
+.lp-poi-marker.is-subway { background: #4878b4!important; }
+.lp-poi-marker.is-convenience { background: #9073af!important; }
+.lp-poi-marker.is-mart { background: #b68b42!important; }
+.lp-poi-marker.is-hospital, .lp-poi-marker.is-pharmacy { background: #b77566!important; }
+.lp-poi-marker.is-cafe { background: #8e7859!important; }
+.lp-dialog, .lp-dialog-header, .lp-primary, .lp-compare-tray { border-radius: 6px; }
+.lp-primary { background: #147d64!important; }
+.lp-compare-tray { padding: 10px 14px; gap: 14px; }
+.lp-tray-items>div { border-radius: 4px; }
+.lp-empty h3 { font-size: 17px; }
+
+@media (min-width:1100px) and (max-width:1250px) {
+  .lp-header { padding: 0 16px; gap: 16px; }
+  .lp-search-budget { display: none; }
+  .lp-card { grid-template-columns: minmax(0,1fr) 78px; gap: 8px; padding: 14px 11px 10px; }
+  .lp-card-location { height: 78px; }
+  .lp-card-bottom small { display: none; }
+  .lp-results-meta { padding: 12px 11px 3px; }
+  .lp-results-note { padding-left: 11px; padding-right: 11px; }
+  .lp-home-content { padding-left: 12px; padding-right: 12px; }
+}
+@media (min-width:1700px) {
+  .lp-card { grid-template-columns: minmax(0,1fr) 116px; padding: 20px; }
+  .lp-card-location { height: 110px; }
+  .lp-card-open h3, .lp-card-spec, .lp-card-management, .lp-card-address, .lp-card-description { font-size: 13px; }
+  .lp-card-price { font-size: 22px; }
+}
+@media (max-width:1099px) {
+  .lp-header { padding: 0 18px; gap: 14px; }
+  .lp-brand-name { font-size: 18px; }
+  .lp-searchbar { width: auto; flex: 1; }
+  .lp-search-budget { display: none; }
+  .lp-header-actions { gap: 4px; }
+  .lp-main, .lp-main.is-detail-view { height: auto; padding: 0 0 110px; display: block; }
+  .lp-results-panel { border-right: 0; }
+  .lp-list { overflow: visible; }
+  .lp-results-meta { padding: 18px 20px 6px; }
+  .lp-results-note { padding-left: 20px; padding-right: 20px; }
+  .lp-card { grid-template-columns: minmax(0,1fr) 125px; padding: 18px 20px; gap: 18px; }
+  .lp-card-location { height: 125px; }
+  .lp-card-price { font-size: 21px; }
+  .lp-card-open h3, .lp-card-spec, .lp-card-management, .lp-card-address, .lp-card-description { font-size: 12px; }
+  .lp-card-bottom { justify-content: flex-start; gap: 20px; }
+  .lp-card-bottom>span, .lp-compare-add { font-size: 11px!important; }
+  .lp-main.is-map-view .lp-map-panel { height: calc(100dvh - 116px); min-height: 360px; position: relative; top: 0; }
+  .lp-main.is-detail-view { display: flex; gap: 0; }
+  .is-detail-view .lp-map-panel { height: clamp(340px,45dvh,440px); scroll-margin-top: 116px; border-bottom: 1px solid #dce3df; }
+  .lp-home-panel { height: auto; border: 0; scroll-margin-top: 116px; }
+  .lp-home-back, .lp-home-jump { top: auto; }
+  .lp-home-content { padding: 0 22px 25px; }
+  .lp-home-heading .lp-listing-photo.is-large>img { height: 260px; }
+  .lp-home-section { scroll-margin-top: 130px; }
+  .lp-nearby-tabs>button { min-height: 36px; padding: 7px 12px; }
+  .lp-place-copy>b, .lp-place-distance { font-size: 13px; }
+  .lp-poi-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .lp-poi-filters>button, .lp-poi-filters>span { flex-shrink: 0; white-space: nowrap; }
+  .lp-poi-filters>button { min-height: 33px; }
+  .lp-mobile-view>button { border-radius: 5px; background: #147d64; }
+  .lp-app:has(.lp-place-popup) .lp-mobile-view { display: none; }
+}
+@media (max-width:760px) {
+  .lp-header { height: 108px; min-height: 108px; padding: 10px 15px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .lp-header-actions { grid-column: 2; grid-row: 1; }
+  .lp-header-actions>button { min-height: 30px; }
+  .lp-brand-name small { display: none; }
+  .lp-brand>span:first-child { width: 28px; height: 28px; }
+  .lp-searchbar { width: 100%; grid-column: 1/-1; grid-row: 2; margin: 0; height: 38px; }
+  .lp-search-region { flex-basis: 120px; }
+  .lp-search-submit { height: 36px; }
+  .lp-searchbar input { font-size: 14px; }
+  .lp-header-title { grid-column: 1/-1; grid-row: 2; font-size: 12px; text-align: left; }
+  .lp-browse-toolbar { top: 108px; min-height: 48px; height: 48px; padding: 7px 15px; gap: 8px; }
+  .lp-deal-fixed { padding: 6px 9px; font-size: 11px; }
+  .lp-filter-button { padding: 6px 8px; font-size: 11px!important; min-height: 32px; }
+  .lp-toolbar-scroll { gap: 9px; }
+  .lp-categories { padding-left: 9px; }
+  .lp-categories button, .lp-quick-filters button { font-size: 11px; padding: 6px 9px; }
+  .lp-dong-select select { font-size: 11px; padding: 7px 25px 7px 9px; }
+  .lp-results-meta { padding: 14px 16px 5px; }
+  .lp-results-meta h1 { font-size: 16px; }
+  .lp-results-note { padding: 0 16px 12px; }
+  .lp-card { padding: 16px; grid-template-columns: minmax(0,1fr) 108px; gap: 13px; }
+  .lp-card-location { height: 108px; }
+  .lp-card-price { font-size: 19px; }
+  .lp-card-spec { font-size: 11px; }
+  .lp-main.is-map-view .lp-map-panel { height: calc(100dvh - 156px); }
+  .lp-main.is-detail-view { padding: 0 0 110px; }
+  .is-detail-view .lp-map-panel, .lp-home-panel { scroll-margin-top: 156px; }
+  .lp-home-section { scroll-margin-top: 170px; }
+  .lp-home-content { padding-left: 17px; padding-right: 17px; }
+  .lp-home-heading .lp-listing-photo.is-large>img { height: 215px; }
+  .lp-map-context { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .lp-map-context>svg { display: none; }
+  .lp-map-context small { margin: 0; }
+  .lp-map-topline { padding: 8px 12px; }
+  .lp-map-topline>span { font-size: 10px; }
+  .lp-map-topline>label { font-size: 10px; gap: 3px; }
+  .lp-poi-filters { top: 9px; left: 9px; max-width: calc(100% - 18px); }
+  .lp-poi-filters>button { padding: 6px 10px; }
+  .lp-compare-tray { padding: 9px; gap: 8px; }
+}
+@media (max-width:359px) {
+  .lp-card { padding: 13px; grid-template-columns: minmax(0,1fr) 84px; gap: 10px; }
+  .lp-card-location { height: 84px; }
+  .lp-card-price { font-size: 18px; }
+  .lp-header { padding-left: 12px; padding-right: 12px; }
+}

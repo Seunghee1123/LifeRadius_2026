@@ -1,0 +1,40 @@
+.lp-header-actions .commute-open { padding: 0 8px; }
+.commute-glance { display: flex; align-items: center; gap: 9px; width: 100%; margin: 9px 0; padding: 9px 11px; border-radius: 7px; color: var(--lp-green); background: var(--lp-soft); text-align: left; }
+.commute-glance span { flex: 1; min-width: 0; }
+.commute-glance small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--lp-muted); }
+.commute-glance b { font-size: 13px; }
+.commute-settings { padding: 18px 22px; }
+.commute-times { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 16px 0 8px; }
+.commute-times label { min-width: 0; font-size: 12px; font-weight: 650; }
+.commute-times input { display: block; box-sizing: border-box; margin-top: 5px; width: 100%; min-width: 0; padding: 7px; background: white; border: 1px solid #bfcfc4; border-radius: 6px; font: inherit; }
+.commute-office, .commute-edit, .commute-direction header, .commute-direction header span, .commute-direction a, .commute-direction summary, .hc-office { display: flex; align-items: center; gap: 6px; }
+.commute-edit { flex-shrink: 0; min-height: 30px; padding: 3px 8px; border: 1px solid var(--lp-border); border-radius: 6px; font-size: 12px; color: var(--lp-green); background: white; }
+.commute-office { margin: 8px 0 12px; font-size: 13px; overflow-wrap: anywhere; }
+.commute-office svg, .commute-direction svg { flex-shrink: 0; }
+#home-commute .lp-home-section-heading { justify-content: space-between; }
+.commute-settings + .lp-filter-footer { justify-content: flex-end; }
+.commute-directions { display: grid; gap: 8px; margin-bottom: 8px; }
+.commute-direction { border: 1px solid var(--lp-border); border-radius: 9px; padding: 11px 12px 9px; }
+.commute-direction header { justify-content: space-between; color: var(--lp-muted); }
+.commute-direction header span { font-size: 13px; font-weight: 700; }
+.commute-direction header small { font-size: 11px; }
+.commute-direction strong { display: block; margin: 7px 0 2px; font-size: 21px; color: var(--lp-ink); }
+.commute-direction p, .commute-direction li { font-size: 12px; margin: 4px 0; }
+.commute-direction summary { padding: 6px 0; font-size: 12px; font-weight: 600; cursor: pointer; }
+.commute-direction ol { padding-left: 22px; margin: 0 0 5px; }
+.commute-direction li span { display: block; color: var(--lp-muted); overflow-wrap: anywhere; }
+.commute-direction a { display: inline-flex; margin-top: 4px; font-size: 11px; text-decoration: underline; color: var(--lp-green); }
+.hc-office { flex-wrap: wrap; justify-content: space-between; margin: 6px 0; font-size: 12px; overflow-wrap: anywhere; }
+@media(max-width:760px) {
+  .lp-header-actions .commute-open { width: 29px; padding: 0; }
+  .commute-open span { display: none; }
+  .commute-settings { padding: 15px; }
+}
+@media(max-width:370px) {
+  .lp-app .lp-header { gap: 7px; padding-inline: 7px; }
+  .lp-header .browse-navigation { gap: 8px; }
+}
+@media(min-width:385px) and (max-width:760px) {
+  .lp-header-actions .commute-open { width: auto; padding-inline: 4px; }
+  .commute-open span { display: inline; font-size: 11px; }
+}

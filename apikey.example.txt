@@ -1,0 +1,15 @@
+# apikey.txt 로 복사한 후, JavaScript 키를 등호 뒤에 입력합니다.
+KAKAO_JAVASCRIPT_KEY=
+
+# 카카오디벨로퍼스에서 카카오맵 API를 활성화하고,
+# [앱] > [플랫폼 키] > [JavaScript 키] > [JavaScript SDK 도메인]에 등록:
+# http://127.0.0.1:5173
+# http://localhost:5173
+# http://127.0.0.1:4173
+# http://localhost:4173
+# 배포하는 경우 이용할 웹사이트 주소도 등록합니다.
+#
+# 지도 Web SDK에는 JavaScript 키를 사용합니다.
+# REST API 키/어드민 키/클라이언트 시크릿은 입력하지 않습니다.
+# JavaScript 키는 브라우저에서 사용되는 값이며, 등록 도메인으로 사용 범위를 설정합니다.
+# https://apis.map.kakao.com/web/guide/

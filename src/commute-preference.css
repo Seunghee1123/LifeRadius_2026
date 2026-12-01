@@ -1,0 +1,38 @@
+.commute-preference-fields {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem 1rem;
+  padding: .55rem .85rem .65rem;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid #cddfd4;
+  border-radius: .55rem;
+  color: #223e30;
+  font-size: .9rem;
+}
+.commute-preference-fields legend {
+  padding-inline: .35rem;
+  font-weight: 700;
+}
+.commute-preference-select, .commute-preference-toggle {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 40px;
+}
+.commute-preference-select select, .service-intro-commute-time select {
+  padding: .35rem .55rem;
+  border: 1px solid #b9cbbf;
+  border-radius: .4rem;
+  background: #fff;
+  color: #223e30;
+}
+.lp-app .commute-preference-toggle input { accent-color: #245c47; flex: none; }
+.home-criteria .commute-preference-fields { margin-bottom: .9rem; }
+.service-intro-commute { margin-block: .7rem 1.1rem; }
+.service-intro-commute legend { font-weight: 700; }
+.service-intro-commute-time { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin-block: .8rem; }
+.service-intro .service-intro-commute-note { margin-top: .75rem; font-size: .875rem; }
+.service-intro-commute .workplace-current { background: #f7faf5; }
+.service-intro-commute .workplace-search input { min-width: 0; }

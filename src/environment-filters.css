@@ -1,0 +1,108 @@
+.environment-filters {
+  min-width: 0;
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+}
+.environment-filters legend {
+  padding: 0;
+  color: #17392d;
+  font-size: 1.15rem;
+  font-weight: 740;
+}
+.environment-filters .environment-hint {
+  margin: 5px 0 13px;
+  color: #53675c;
+  font-size: .9rem;
+  line-height: 1.6;
+}
+.environment-grid { display: grid; gap: 8px; }
+.environment-check, .environment-workplace {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #d8e1da;
+  border-radius: 10px;
+  background: #fff;
+}
+.environment-workplace { margin-top: 8px; }
+.environment-check.is-selected, .environment-workplace:has(option:checked:not([value=""])) {
+  border-color: #72a28b;
+  background: #f0f8f4;
+}
+.environment-filters .environment-icon { color: #2e7252; }
+.environment-description { min-width: 0; overflow-wrap: anywhere; }
+.environment-description > * { display: block; }
+.environment-description strong { color: #233d2e; font-size: 1rem; font-weight: 680; line-height: 1.45; }
+.environment-description > span { color: #3e5548; font-size: .875rem; line-height: 1.5; }
+.environment-description small { display: block; margin-top: 3px; color: #5c6c61; font-size: .82rem; line-height: 1.5; }
+.environment-select { position: relative; display: inline-flex; align-items: center; }
+.environment-filters .environment-select select {
+  appearance: none;
+  min-height: 40px;
+  max-width: 100%;
+  width: 100%;
+  padding: 5px 25px 5px 9px;
+  border: 1px solid #b8c9be;
+  border-radius: 7px;
+  background: #fff;
+  color: #2e4d3b;
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+.environment-select > svg { position: absolute; right: 7px; color: #53725d; pointer-events: none; }
+.environment-filters select:focus-visible { outline: 2px solid #20714b; outline-offset: 2px; }
+
+.environment-preference-settings { margin-top: .65rem; }
+.environment-preference-settings summary { padding: .55rem .2rem; color: #245c47; font-weight: 650; cursor: pointer; }
+.environment-preference-fields {
+  min-width: 0;
+  margin: .45rem 0 .85rem;
+  padding: .65rem .85rem;
+  border: 1px solid #bdcec2;
+  border-radius: .55rem;
+  color: #223e30;
+  font-size: .9rem;
+}
+.environment-preference-fields legend { padding-inline: .35rem; color: inherit; font-size: 1em; font-weight: 700; }
+.environment-preference-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.1rem; }
+.environment-preference-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.environment-preference-controls select {
+  min-height: 36px;
+  max-width: 100%;
+  padding: .35rem .55rem;
+  border: 1px solid #b9cbbf;
+  border-radius: .4rem;
+  background: #fff;
+  color: #223e30;
+  font: inherit;
+}
+.lp-app .environment-preference-note { margin: .4rem 0 0; color: #53675c; font-size: .85rem; }
+
+.environment-compact { margin: 0; }
+.environment-compact .environment-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); }
+.environment-compact .environment-check { align-content: start; align-items: start; grid-template-columns: 21px 1fr; gap: 8px; padding: 12px; }
+.environment-compact .environment-description > span { margin-top: 2px; }
+.environment-compact .environment-select { grid-column: 1 / -1; align-self: end; }
+.environment-compact .environment-select select { min-height: 38px; }
+
+.browse-condition-chips { display: flex; gap: 5px; overflow-x: auto; padding: 9px 12px; border-bottom: 1px solid #d8e1da; }
+.browse-condition-chips button { display: inline-flex; flex-shrink: 0; align-items: center; gap: 5px; padding: 4px 8px; font-size: .8125rem; line-height: 1.5; border-radius: 6px; background: #eaf5ee; color: #26543b; }
+@media (max-width: 540px) {
+  .environment-compact .environment-grid { grid-template-columns: 1fr; }
+  .environment-compact .environment-check { align-items: center; grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .environment-compact .environment-select { grid-column: auto; align-self: center; }
+}
+.require-all-preferences {
+  margin: .75rem 0;
+  padding: .45rem .8rem;
+  border: 1px solid #bdcec2;
+  border-radius: .55rem;
+  color: #223e30;
+  font-size: .9rem;
+}
+.require-all-preferences label { font-weight: 650; }
+.require-all-preferences small { display: block; margin: 0 0 .3rem 1.35rem; color: #53675c; }

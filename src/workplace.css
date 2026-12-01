@@ -1,0 +1,21 @@
+.workplace-picker { width: 100%; min-width: 0; color: var(--lp-ink); }
+.workplace-current { display: flex; align-items: flex-start; gap: 8px; padding: 11px; border-radius: 8px; background: var(--lp-soft); }
+.workplace-current > svg { flex-shrink: 0; margin-top: 3px; }
+.workplace-current > div, .workplace-results span { min-width: 0; flex: 1; }
+.workplace-current :is(small,strong,span), .workplace-results :is(strong,small) { display: block; overflow-wrap: anywhere; }
+.workplace-current strong, .workplace-results strong { font-size: 13px; line-height: 1.5; }
+.workplace-current :is(small,span), .workplace-results small { color: var(--lp-muted); font-size: 11px; line-height: 1.5; }
+.workplace-current button { flex-shrink: 0; font-size: 11px; padding: 5px; text-decoration: underline; }
+.workplace-search { margin-top: 12px; }
+.workplace-search label { display: block; margin-bottom: 5px; font-size: 12px; font-weight: 650; }
+.workplace-search > div { display: flex; align-items: stretch; gap: 5px; }
+.workplace-search input { flex: 1; width: 0; min-width: 0; height: 38px; border-radius: 6px; padding: 0 9px; border: 1px solid #bccac1; background: white; font-size: 13px; }
+.workplace-search button { display: inline-flex; align-items: center; gap: 4px; padding-inline: 10px; border-radius: 6px; background: var(--lp-green); color: #fff; font-size: 12px; font-weight: 700; }
+.workplace-search button:disabled { background: #edf1ef; color: #748078; }
+.workplace-status { margin: 7px 0 0; color: var(--lp-muted); font-size: 12px; line-height: 1.6; }
+.workplace-status:empty { margin: 0; }
+.workplace-results { margin: 5px 0 0; padding: 0; max-height: 240px; overflow-y: auto; list-style: none; border: 1px solid var(--lp-border, #d7e2da); border-radius: 7px; }
+.workplace-results li + li { border-top: 1px solid var(--lp-border, #d7e2da); }
+.workplace-results button { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 42px; padding: 7px 9px; text-align: left; }
+.workplace-results button:is(:hover,:focus-visible) { background: var(--lp-soft); }
+.workplace-results svg { flex-shrink: 0; }

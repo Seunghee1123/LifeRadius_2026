@@ -1,0 +1,70 @@
+.environment-information {
+  min-width: 0;
+  margin-block: .55rem;
+}
+.environment-information > summary {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: .4rem .65rem;
+  border: 1px solid #d6e3d8;
+  border-radius: .5rem;
+  background: #f7faf6;
+  color: #245c47;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.environment-information > summary,
+.environment-information-list summary {
+  list-style: none;
+  cursor: pointer;
+}
+.environment-information > summary::-webkit-details-marker,
+.environment-information-list summary::-webkit-details-marker { display: none; }
+.environment-information > summary:hover,
+.environment-information-list summary:hover { background: #f1f7f1; }
+.environment-information > summary:focus-visible,
+.environment-information-list summary:focus-visible { outline: 3px solid #426cba; outline-offset: 2px; }
+.environment-information[open] > summary .environment-information-chevron,
+.environment-information-list details[open] > summary svg { transform: rotate(180deg); }
+
+.environment-information-list {
+  display: grid;
+  gap: .5rem;
+  margin-block: .65rem;
+  color: #1c352b;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.environment-information-list.is-introduction { margin-block: 1.3rem; line-height: inherit; }
+.environment-information-list details {
+  border: 1px solid #d6e3d8;
+  border-radius: .75rem;
+  background: white;
+}
+.environment-information-list summary {
+  display: grid;
+  grid-template-columns: minmax(6rem, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .6rem 1rem;
+  min-height: 48px;
+  padding: .8rem 1.1rem;
+  border-radius: inherit;
+}
+.environment-information-list summary span { color: #4b6255; font-size: .9rem; }
+.environment-information-list summary svg { color: #245c47; }
+.environment-explanation { border-top: 1px solid #d6e3d8; padding: 1rem 1.1rem; }
+.environment-explanation p { margin: 0 0 .9rem; color: #4b6255; }
+.environment-explanation dl, .environment-explanation dd { margin: 0; }
+.environment-explanation dt { margin-top: .65rem; font-weight: 700; }
+.environment-explanation dd { color: #4b6255; }
+
+@media (max-width: 760px) {
+  .environment-information-list summary { grid-template-columns: minmax(0, 1fr) auto; column-gap: .75rem; row-gap: .1rem; }
+  .environment-information-list summary svg { grid-column: 2; grid-row: 1 / 3; }
+  .environment-information-list summary span { grid-column: 1; }
+}

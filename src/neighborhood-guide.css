@@ -1,0 +1,138 @@
+.neighborhood-guide-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.neighborhood-guide-tiles > li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1rem;
+  color: var(--ink, #302923);
+  background: var(--paper, #fff);
+  border: 1px solid var(--border, #dfdfd6);
+  border-radius: 0.75rem;
+}
+
+.neighborhood-guide-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--green, #245c47);
+  background: #e4f0e8;
+  border-radius: 0.625rem;
+}
+
+.neighborhood-guide-tiles strong {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.neighborhood-guide-tiles p {
+  margin: 0;
+  color: var(--muted, #68685e);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.neighborhood-method {
+  margin-block-start: 1rem;
+  padding: 1rem;
+  color: var(--ink, #302923);
+  background: #f5f8f6;
+  border: 1px solid var(--border, #dfdfd6);
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.neighborhood-method h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.neighborhood-method h3:first-child {
+  margin-top: 0;
+}
+
+.neighborhood-method dl,
+.neighborhood-method dd,
+.neighborhood-method p {
+  margin: 0;
+}
+
+.neighborhood-method dt {
+  margin-top: 0.625rem;
+  font-weight: 700;
+}
+
+.neighborhood-method p + p {
+  margin-top: 0.5rem;
+}
+
+.lp-neighborhood-guide {
+  padding: clamp(16px, 3vw, 28px);
+  line-height: 1.6;
+}
+
+.lp-home-neighborhood-heading button,
+.lp-layer-legend button {
+  min-height: 32px;
+  padding: 0;
+  font-size: .875rem;
+  font-weight: 650;
+  color: #305640;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wh-app .dong-view-homes {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: center;
+  align-items: center;
+  gap: .45rem;
+  width: 100%;
+  min-height: 44px;
+  margin-top: .75rem;
+  padding: .55rem .65rem;
+  border: 0;
+  border-radius: .65rem;
+  background: #176247;
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.wh-app .dong-view-homes:hover:enabled { background: #104c37; }
+.wh-app .dong-view-homes:disabled { color: #43524b; background: #e3ebe6; }
+.wh-app .dialog-content > .dong-view-homes { margin: 0 0 1rem; }
+
+.wh-app .dong-open-comparison {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  width: 100%;
+  min-height: 42px;
+  margin-top: .6rem;
+  border: 1px solid #89aa96;
+  border-radius: .65rem;
+  color: #245c47;
+  background: white;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.wh-app .dong-open-comparison:hover { background: #edf5ef; }
+.wh-app #workspace { scroll-margin-top: 70px; }
+.lp-neighborhood .skip-to:focus { z-index: 851; }

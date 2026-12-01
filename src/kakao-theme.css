@@ -1,0 +1,71 @@
+.lp-app {
+  --lp-green: #245c47;
+  --lp-green-hover: #174932;
+  --lp-accent: var(--lp-green);
+  --lp-ink: #23372d;
+  --lp-muted: #53665a;
+  --lp-soft: #edf5ef;
+  --lp-border: #d7e2da;
+  --lp-line: var(--lp-border);
+  --lp-yellow: var(--lp-soft);
+  --lp-brown: var(--lp-ink);
+}
+
+/* Preserve the original wordmark and house symbol. */
+.lp-brand { color: #371d1e; }
+.lp-brand>span:first-child { color: #371d1e; background: #fee500; }
+
+.lp-search-region>svg, .lp-results-meta h1 b, .lp-card-bottom>span { color: var(--lp-green); }
+.lp-search-submit, .lp-mobile-view>button, .lp-home-actions>a {
+  color: #fff; background: var(--lp-green); border-color: var(--lp-green);
+}
+.lp-search-submit:hover, .lp-mobile-view>button:hover, .lp-home-actions>a:hover { background: var(--lp-green-hover); }
+.lp-deal-fixed, .lp-filter-button b, .lp-header-saved>b,
+.lp-header-saved[aria-pressed=true], .lp-save.is-saved, .lp-compare-add[aria-pressed=true] {
+  background: var(--lp-soft); color: var(--lp-green);
+}
+.lp-searchbar, .lp-categories button, .lp-quick-filters button, .lp-dong-select,
+.lp-results-panel, .lp-results-note, .lp-home-panel, .lp-map-topline,
+.lp-home-actions>button, .lp-poi-filters, .lp-place-popup, .lp-map-home-note,
+.lp-home-section, .lp-home-commute>a { border-color: var(--lp-border); }
+.lp-searchbar:focus-within { border-color: var(--lp-green); box-shadow: 0 0 0 2px #245c4726; }
+.lp-search-budget small, .lp-card-price i, .lp-card-management, .lp-card-address,
+.lp-card-description, .lp-results-note, .lp-home-title>span, .lp-home-spec, .lp-home-intro,
+.lp-home-method>summary, .lp-home-method>p, .lp-place-copy>small,
+.lp-nearby-source, .lp-nearby-status, .lp-nearby-highlights small,
+.lp-poi-filters>button, .lp-map-topline>span { color: var(--lp-muted); }
+.lp-app input[type=checkbox], .lp-map-topline input { accent-color: var(--lp-green); }
+.lp-app :is(button,a,input,select,summary,[tabindex]):focus-visible { outline-color: var(--lp-green); }
+.lp-categories button[aria-pressed=true], .lp-quick-filters button[aria-pressed=true],
+.lp-map-layers>button[aria-pressed=true], .lp-poi-filters>button[aria-pressed=true],
+.lp-nearby-tabs>button[aria-pressed=true], .lp-filter-check:has(input:checked) {
+  background: var(--lp-soft); color: var(--lp-green); border-color: #87ae96;
+}
+.lp-save:hover, .lp-home-total dd, .lp-nearby-status .is-loading,
+.lp-home-commute>div, .lp-home-commute>a, .lp-place-popup>a { color: var(--lp-green); }
+.lp-categories button:hover, .lp-quick-filters button:hover, .lp-budget-fields input:focus { border-color: var(--lp-green); }
+.lp-list, .lp-home-panel { scrollbar-color: #c5d4ca transparent; }
+.lp-card { border-bottom-color: var(--lp-line); }
+.lp-card:hover, .lp-card:focus-within, .lp-selection-note, .lp-nearby-row:hover,
+.lp-nearby-row[aria-pressed=true], .lp-home-data>.lp-home-total { background: var(--lp-soft); }
+.lp-card-open h3, .lp-home-data dd, .lp-place-distance { color: var(--lp-ink); }
+.lp-list-footer, .lp-home-jump, .lp-home-method, .lp-home-commute, .lp-tray-items>div {
+  background: #f6f8f6; border-color: var(--lp-border);
+}
+.lp-load-more { border-color: var(--lp-border)!important; }
+.lp-map-pin { color: var(--lp-green); border-color: #789784; }
+.lp-map-pin.is-cluster, .lp-map-pin:hover, .lp-map-pin[aria-pressed=true] {
+  background: var(--lp-green); color: #fff; border-color: #fff; box-shadow: 0 2px 5px #14332130;
+}
+.lp-home-jump>button, .lp-map-home-note { color: var(--lp-muted); }
+.lp-home-jump>button:hover, .lp-home-actions>button[aria-pressed=true], .lp-home-step,
+.lp-nearby-highlights>button, .lp-nearby-highlights>button:nth-child(2), .lp-place-icon {
+  background: var(--lp-soft); color: var(--lp-green); border-color: var(--lp-border);
+}
+.lp-home-marker { background: var(--lp-green)!important; color: #fff!important; box-shadow: 0 3px 15px #14332135; }
+.lp-home-marker::after { border-top-color: var(--lp-green); }
+.lp-poi-marker[aria-pressed=true] { outline-color: var(--lp-green); }
+.lp-primary { color: #fff!important; background: var(--lp-green)!important; }
+.lp-primary:hover { background: var(--lp-green-hover)!important; }
+.lp-toast { background: var(--lp-ink); }
+.lp-mobile-view span { color: white; border-left-color: #8eb09e; }

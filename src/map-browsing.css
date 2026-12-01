@@ -1,0 +1,80 @@
+.spatial-map .lp-map-pin.is-region {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 3px 5px;
+  width: max-content;
+  height: auto;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #7b9a85;
+  background: var(--lp-soft);
+  color: var(--lp-green);
+  box-shadow: 0 2px 5px #14332130;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: left;
+}
+.spatial-map .lp-map-pin.is-region::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 4px);
+  bottom: -4px;
+  width: 6px;
+  height: 6px;
+  background: inherit;
+  border: solid #7b9a85;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.spatial-map .lp-map-pin.is-region[data-scope=district] { padding: 7px 10px; font-size: 14px; }
+.spatial-map .lp-map-pin.is-region[data-region=수정구] { translate: -24% -5px; }
+.spatial-map .lp-map-pin.is-region[data-region=중원구] { translate: 24% 5px; }
+.spatial-map .lp-map-pin.is-region[data-region=수정구]::after { left: 74%; }
+.spatial-map .lp-map-pin.is-region[data-region=중원구]::after { left: 26%; }
+.spatial-map .lp-region-count { padding: 2px 5px; border-radius: 5px; background: #fff9; font-size: 11px; font-weight: 750; }
+.spatial-map .lp-map-pin.is-region small { grid-column: 1/-1; font-size: 11px; font-weight: 600; color: #335b42; }
+.spatial-map .lp-map-pin.is-region:hover,
+.spatial-map .lp-map-pin.is-region:focus-visible,
+.spatial-map .lp-map-pin.is-region[aria-pressed=true] { background: var(--lp-green); color: #fff; }
+.spatial-map .lp-map-pin.is-region:is(:hover,:focus-visible,[aria-pressed=true]) small { color: var(--lp-soft); }
+.spatial-map .lp-map-pin.is-region:is(:hover,:focus-visible,[aria-pressed=true]) .lp-region-count { background: var(--lp-soft); color: var(--lp-green); }
+.spatial-map .lp-map-layers, .spatial-map .lp-poi-filters {
+  background: #fff;
+  border: 1px solid var(--lp-border);
+  border-radius: 9px;
+  padding: 4px;
+  box-shadow: 0 2px 10px #14332120;
+}
+.spatial-map .lp-map-layers>button, .spatial-map .lp-poi-filters>button {
+  min-height: 35px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 5px;
+}
+.spatial-map .lp-map-controls { border: 1px solid var(--lp-border); border-radius: 7px; box-shadow: 0 2px 10px #14332120; }
+.spatial-map .lp-map-controls button { width: 39px; height: 40px; color: var(--lp-green); }
+.spatial-map .lp-map-home-note { padding: 5px 10px 5px 5px; border-radius: 8px; gap: 8px; }
+.spatial-map .lp-map-alternatives { display: flex; align-items: center; gap: 5px; min-height: 34px; padding: 6px 9px; border: 1px solid var(--lp-border); border-radius: 4px; font-size: 12px; color: var(--lp-green); }
+.spatial-map .lp-map-alternatives[aria-pressed=true] { border-color: #789f86; background: var(--lp-soft); }
+.spatial-map .lp-map-home-note>span { font-size: 11px; color: var(--lp-muted); }
+.spatial-map .lp-place-popup { border-radius: 10px; }
+.lp-place-pictogram { display: block; flex: none; }
+.lp-nearby-tabs>button { display: inline-flex; align-items: center; gap: 4px; }
+.lp-nearby-leaf .lp-poi-marker { transform: translate(-50%, -100%); }
+
+@media(max-width:760px) {
+  .spatial-map .lp-map-layers>button, .spatial-map .lp-poi-filters>button { padding: 7px 9px; min-height: 34px; font-size: 11px; }
+  .spatial-map .lp-map-controls button { width: 36px; height: 36px; }
+  .spatial-map .lp-map-pin.is-region[data-scope=district] { font-size: 12px; }
+  .spatial-map .lp-region-count, .spatial-map .lp-map-pin.is-region small { font-size: 10px; }
+}
+.service-area-key { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; white-space: nowrap; font-size: 12px; color: var(--lp-muted); }
+.spatial-map .lp-map-layers { max-width: calc(100% - 24px); }
+@media (max-width: 380px) {
+  .spatial-map .lp-map-layers>button { padding-inline: 5px; gap: 3px; white-space: nowrap; }
+}
+.service-area-key::before { content: ''; width: 10px; height: 10px; border-radius: 2px; background: rgba(55,65,81,.32); }
