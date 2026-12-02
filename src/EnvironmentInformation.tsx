@@ -1,7 +1,9 @@
 import { ChevronDown, Info } from 'lucide-react';
+import type { QuickCriterion } from './HomeCriteria';
 import { adjustableEnvironment, energyBasis, heatBasis, heatScope, zoningBasis, zoningScope } from './preference-settings';
 import './environment-information.css';
 
+const infoKeys = ['commute','parkNearby','libraryNearby','lowEnergy','mildHeat','neighborhoodZoning'] as const;
 const information = [
   {
     title: '출퇴근',
@@ -47,10 +49,10 @@ const information = [
   },
 ];
 
-export default function EnvironmentInformation({ introduction = false }: { introduction?: boolean }) {
+export default function EnvironmentInformation({ introduction = false, focusCriterion }: { introduction?: boolean; focusCriterion?: QuickCriterion }) {
   const entries = <div className={`environment-information-list${introduction ? ' is-introduction' : ''}`}>
     {information.map(({ title, summary, daily, measure, scope }, index) =>
-      <details key={title} open={introduction && index === 0}>
+      <details key={title+':'+String(focusCriterion)} id={introduction ? 'criterion-info-'+infoKeys[index] : undefined} open={introduction && (focusCriterion ? focusCriterion === infoKeys[index] : index === 0)}>
         <summary>
           <strong>{title}</strong><span>{summary}</span><ChevronDown size={19} aria-hidden="true"/>
         </summary>

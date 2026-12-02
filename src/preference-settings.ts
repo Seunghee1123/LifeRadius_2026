@@ -6,7 +6,10 @@ export const preferenceImportance = [
 
 export type Importance = typeof preferenceImportance[number]['value'];
 
-const distanceLimits = [50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000];
+import { walkingMetersPerMinute } from './walking.ts';
+
+export const quickWalkingLimits = [3, 5, 7, 10, 15, 20, 25, 30].map(minutes => minutes * walkingMetersPerMinute);
+const distanceLimits = [...new Set([50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, ...quickWalkingLimits])].sort((a,b)=>a-b);
 
 export const energyBasis = '단독주택의 전기·가스 사용량을 33㎡로 환산한 행정동별 월 비용 중앙값이에요.';
 export const heatTitle = '동네 더위';

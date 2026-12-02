@@ -47,11 +47,9 @@ export function readSearchSession(): SearchSession {
     const saved = record(JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null'));
     const fields = record(saved.filters);
     const path = saved.path === 'destination' ? 'destination' : 'region';
-    if (path === 'region') {
-      if (typeof fields.query === 'string') filters.query = fields.query;
-      filters.district = listingDistricts.find(district => district === fields.district) ?? '';
-      filters.legalDong = legalDongsFor(filters.district).find(dong => dong === fields.legalDong) ?? '';
-    }
+    if (typeof fields.query === 'string') filters.query = fields.query;
+    filters.district = listingDistricts.find(district => district === fields.district) ?? '';
+    filters.legalDong = legalDongsFor(filters.district).find(dong => dong === fields.legalDong) ?? '';
     filters.category = listingCategories.find(category => category === fields.category) ?? '전체';
     filters.savedOnly = fields.savedOnly === true;
     filters.requireAllPreferences = fields.requireAllPreferences === true;

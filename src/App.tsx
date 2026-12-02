@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useId, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowUpRight, BriefcaseBusiness, Check, ChevronDown, CircleHelp, Clock3, Columns3, Compass, Heart, House, Info, List, Map, MapPin, Search, Trees, X, MapPinned } from 'lucide-react';
+import { ArrowUpRight, BriefcaseBusiness, Check, ChevronDown, CircleHelp, Clock3, Columns3, Compass, BookOpen, Heart, House, Info, List, Map, MapPin, Search, Trees, X, MapPinned } from 'lucide-react';
 import { SourceGuide } from './DongDetails';
 import { neighborhoodLabel } from './NeighborhoodGuide';
 import { appliedConditions, clearCondition, EnvironmentFilters } from './EnvironmentFilters';
@@ -26,6 +26,7 @@ import './kakao-theme.css';
 import './browse.css';
 import './home-search.css';
 import HomeSearch from './HomeSearch';
+import type { QuickCriterion } from './HomeCriteria';
 import { commutePreferenceWithRequirement, readSearchSession, saveSearchSession, type CommutePreference, type SearchPath } from './search-session';
 import DiscoveryResults from './DiscoveryResults';
 import { areaRouteRecheckBatch, candidateAreas, discoveryBatchSize, remainingCommuteMinutes, verifiedRoute, type DiscoveryRoutes, type SelectedArea, type VerifiedRoute } from './discovery';
@@ -131,6 +132,7 @@ function BudgetFields({value,change}:{value:Filters;change:(patch:Partial<Filter
 }
 
 const modeHashes = { listings: '', neighborhood: '#neighborhood', intro: '#intro' } as const;
+const introCriteriaHash = '#intro-criteria';
 const modeTargets = { listings: 'lp-results', neighborhood: 'lp-neighborhood', intro: 'lp-intro' } as const;
 const defaultCommuteRequirement: CommutePreference = { importance: 2, required: true };
 type Mode = keyof typeof modeHashes;
@@ -141,14 +143,18 @@ function routeState() {
   const match=location.hash.match(/^#listing\/([a-f0-9]{24})$/);
   const selected=match&&listingIds.has(match[1])?match[1]:null;
   const compare=location.hash==='#compare';
-  const mode:Mode=location.hash===modeHashes.intro?'intro':location.hash===modeHashes.neighborhood?'neighborhood':'listings';
-  return {selected,mode,compare};
+  const introCriteria=location.hash===introCriteriaHash;
+  const infoKey=location.hash.match(/^#intro-information\/(commute|parkNearby|libraryNearby|lowEnergy|mildHeat|neighborhoodZoning)$/)?.[1] as QuickCriterion|undefined;
+  const mode:Mode=(location.hash===modeHashes.intro || introCriteria || infoKey)?'intro':location.hash===modeHashes.neighborhood?'neighborhood':'listings';
+  return {selected,mode,compare,introCriteria,infoKey};
 }
 
 export default function App() {
   const initial=useMemo(routeState,[]);
   const [initialSearch]=useState(readSearchSession);
   const [mode,setMode]=useState<Mode>(initial.mode);
+  const [focusIntroCriteria,setFocusIntroCriteria]=useState(initial.introCriteria);
+  const [introInfoKey,setIntroInfoKey]=useState(initial.infoKey);
   const [configuredFilters,setFilters]=useState<Filters>(initialSearch.filters);
   const filters=useMemo(()=>filtersWithRequiredPreferences(configuredFilters),[configuredFilters]);
   const [draft,setDraft]=useState<Filters>({...emptyFilters});
@@ -186,9 +192,10 @@ export default function App() {
   const lastTrigger=useRef<HTMLElement|null>(null);
   const [dialog,setDialog]=useState<'filters'|'compare'|'guide'|'neighborhood-guide'|null>(initial.compare?'compare':null);
   const [mobileMap,setMobileMap]=useState(()=>Boolean(initial.selected && history.state?.mobileMap));
+  const [mobileViewport,setMobileViewport]=useState(()=>window.matchMedia('(max-width:1099px)').matches);
   useEffect(()=>{
     const desktop=window.matchMedia('(min-width:1100px)');
-    const resetMobileMap=()=>{if(desktop.matches)setMobileMap(false);};
+    const resetMobileMap=()=>{setMobileViewport(!desktop.matches);if(desktop.matches)setMobileMap(false);};
     resetMobileMap();
     desktop.addEventListener('change',resetMobileMap);
     return ()=>desktop.removeEventListener('change',resetMobileMap);
@@ -222,10 +229,10 @@ export default function App() {
     })
     : areas, [timeLimited,baseEligible,filters,workplace,minutes,discoveryRoutes,areas,commuteWeight]);
   const eligible=useMemo(()=>{
-    if(!discoverySelection)return baseEligible;
+    if(!discoverySelection)return discovering && timeLimited ? matchingAreas.flatMap(area=>area.homes) : baseEligible;
     if(timeLimited) return matchingAreas.find(area=>area.code===discoverySelection.code)?.homes ?? [];
     return baseEligible.filter(l=>l.adminDongCode===discoverySelection.code && l.dongMatchStatus==='matched');
-  },[baseEligible,discoverySelection,timeLimited,matchingAreas]);
+  },[baseEligible,discoverySelection,discovering,timeLimited,matchingAreas]);
   const recheckArea = discoverySelection && discoverySelection === areaRecheck?.area
     ? areas.find(area=>area.code===discoverySelection.code) : undefined;
   const recheckBatch = useMemo(()=>timeLimited && recheckArea && areaRecheck && !areaRecheck.finished
@@ -259,14 +266,15 @@ export default function App() {
     if(!cluster && !viewport) return eligible;
     return eligible.filter(home=>withinMapSearch(home,cluster,viewport));
   },[eligible,cluster,inMap,bounds]);
-  const results=useMemo(()=>timeLimited && discoverySelection && sort==='default'
-    ? scopedListings : sortListings(scopedListings,sort,filters),[scopedListings,sort,filters,timeLimited,discoverySelection]);
+  const results=useMemo(()=>timeLimited && sort==='default'
+    ? scopedListings : sortListings(scopedListings,sort,filters),[scopedListings,sort,filters,timeLimited]);
   const visible=results.slice(0,page*24);
   const active=selected?listingById.get(selected)??null:null;
   const activeResultIndex=selected?results.findIndex(l=>l.id===selected):-1;
   const liveNearby=useNearbyPlaces(active);
   const nearbyPlaces=useMemo(()=>active?[...surroundingsFor(active),...liveNearby.places].sort((a,b)=>a.distanceM-b.distanceM):[],[active,liveNearby.results]);
   const focusedPlace=nearbyPlaces.find(p=>p.id===focusedPlaceId)??null;
+  const mapPreview=mobileViewport && !mobileMap && !active;
   const switchMobileView=(map:boolean)=>{
     if(active){
       if(map && !mobileMap)history.pushState({...history.state,mobileMap:true,detailMapLayer:true},'');
@@ -274,9 +282,15 @@ export default function App() {
       else history.replaceState({...history.state,mobileMap:map,detailMapLayer:false},'');
     }
     setMobileMap(map);
-    if(map || active) window.scrollTo({top:0});
-    else requestAnimationFrame(()=>document.getElementById('homes-workspace')?.scrollIntoView({block:'start'}));
-    if(active && !map)requestAnimationFrame(()=>document.getElementById('home-heading')?.focus({preventScroll:true}));
+    if(map){
+      window.scrollTo({top:0});
+      requestAnimationFrame(()=>mapPanelRef.current?.focus({preventScroll:true}));
+    } else if(active) {
+      window.scrollTo({top:0});
+      requestAnimationFrame(()=>document.getElementById('home-heading')?.focus({preventScroll:true}));
+    } else {
+      scrollToSection('lp-results');
+    }
   };
   const showMap=()=>{
     if (window.innerWidth < 1100) switchMobileView(true);
@@ -454,7 +468,11 @@ export default function App() {
     setSelected(null);
     setDialog(null);
     setMobileMap(false);
-    navigate(modeHashes[next]);
+    const jumpToCriteria=next==='intro' && scrollTarget==='intro-criteria';
+    setFocusIntroCriteria(jumpToCriteria);
+    setIntroInfoKey(undefined);
+    navigate(jumpToCriteria ? introCriteriaHash : modeHashes[next]);
+    if(jumpToCriteria) return; // The lazy intro focuses the section after it mounts.
     if(scrollTarget) scrollToSection(scrollTarget);
     else {
       window.scrollTo({top:0});
@@ -472,18 +490,13 @@ export default function App() {
     changeMode('listings');
     chooseArea(area,checkCommute);
   };
-  const updateCommutePreference=(preference:CommutePreference)=>{
-    setCommutePreference(preference);
-    setSort('default');
-    setPage(1);
-  };
   const applyIntroPreferences=(rules:EnvironmentRules, requireAllPreferences:boolean, commute?:{workplace:Workplace;minutes:string;preference:CommutePreference})=>{
     setFilters(previous=>adjustableEnvironmentKeys.reduce((updated,key)=>({...updated,...applyEnvironmentRule(updated,key,rules[key])}),{...previous,requireAllPreferences}));
     setSort('default');
     setPage(1);
     if(!commute){
       if(configuredCommutePreference){setCommutePreference(undefined);setMinutes('');}
-      changeMode('listings',path==='region'||discoverySelection?'homes-workspace':discovering?'discovery-results':'home-search');
+      changeMode('listings',path==='region'||discoverySelection?'lp-results':discovering?'discovery-results':'home-search');
       return;
     }
     const {workplace:destination,minutes:limit,preference}=commute;
@@ -498,7 +511,7 @@ export default function App() {
     setMinutes(limit);
     setCommutePreference(preference);
     if(discovering && discoverySelection && !destinationChanged){
-      changeMode('listings','homes-workspace');
+      changeMode('listings','lp-results');
       return;
     }
     changePath('destination');
@@ -508,6 +521,30 @@ export default function App() {
     setDiscoverySubmitted(true);
     changeMode('listings','discovery-results');
   };
+  const openCriterion=(key: QuickCriterion)=>{
+    setMode('intro');setSelected(null);setDialog(null);setMobileMap(false);
+    setFocusIntroCriteria(false);setIntroInfoKey(key);
+    navigate('#intro-information/'+key);
+  };
+  const applyQuick=(rules:EnvironmentRules, limit:string)=>{
+    setFilters(previous=>adjustableEnvironmentKeys.reduce((updated,key)=>({...updated,...applyEnvironmentRule(updated,key,rules[key])}),{
+      ...previous,requireAllPreferences:previous.requireAllPreferences && (Boolean(limit)||adjustableEnvironmentKeys.some(key=>rules[key])),
+    }));
+    setSort('default');setPage(1);setMobileMap(false);
+    if(limit){
+      if(path!=='destination'||!discoverySubmitted){
+        setPath('destination');setDiscoverySelection(null);setDiscoveryRoutes({});
+        setCluster(null);setInMap(false);
+      }
+      setMinutes(limit);setCommutePreference(commutePreference??defaultCommuteRequirement);
+      setDiscoverySubmitted(true);
+      scrollToSection('discovery-results');
+    } else {
+      setMinutes('');setCommutePreference(undefined);setAreaRecheck(null);
+      if(path==='destination'&&!discoverySelection) setDiscoverySubmitted(true);
+      scrollToSection('homes-workspace');
+    }
+  };
   const toggleSavedOnly=()=>{
     const needsHistoryEntry=Boolean(selected||dialog||mode!=='listings');
     setMode('listings');
@@ -516,7 +553,8 @@ export default function App() {
     setFocusedPlaceId(null);
     setMobileMap(false);
     setDiscoverySelection(null);setPath('region');setDiscoverySubmitted(false);
-    setFilters(f=>({...f,savedOnly:!f.savedOnly}));scrollToSection('homes-workspace');
+    setFilters(f=>({...f,savedOnly:!f.savedOnly}));
+    scrollToSection(mobileViewport?'lp-results':'homes-workspace');
     setPage(1);
     if(needsHistoryEntry)navigate(modeHashes.listings);
   };
@@ -532,6 +570,8 @@ export default function App() {
       setSelected(r.selected);
       setDialog(r.compare?'compare':null);
       setMode(r.mode);
+      setFocusIntroCriteria(r.introCriteria);
+      setIntroInfoKey(r.infoKey);
       setMobileMap(r.selected?Boolean(history.state?.mobileMap):browseOrigin.current==='map');
       setPlaceCategory(r.selected?(history.state?.placeCategory??'all'):'all');
       setFocusedPlaceId(r.selected?(history.state?.focusedPlaceId??null):null);
@@ -556,7 +596,7 @@ export default function App() {
   const destinationAction = discoverySelection ? discoverySelection.name+' 매물 보기' : '동네 후보 찾기';
   const spatialResultLabel = cluster && inMap ? `${cluster.label} · 현재 지도 안의 매물` : cluster ? `${cluster.label} 매물` : '현재 지도 안의 매물';
   const draftResultCount=dialog==='filters' && path==='region' ? filterListings(listings,draft,favorites,workplace).filter(l=>(!discoverySelection||l.adminDongCode===discoverySelection.code)&&withinMapSearch(l,cluster,inMap ? bounds : null)).length : 0;
-  const showHomes = path==='region' || !!discoverySelection || !!active;
+  const showHomes = true;
   const changeMinutes=(value:string)=>{
     setMinutes(value);
     if(!value){setCommutePreference(undefined);finishAreaRecheck();}
@@ -613,6 +653,7 @@ export default function App() {
       <nav className="browse-navigation" aria-label="탐색 메뉴">
         <button aria-current={mode==='listings'?'page':undefined} onClick={()=>changeMode('listings')}><MapPinned size={17}/>집 찾기</button>
         <button aria-current={mode==='neighborhood'?'page':undefined} onClick={()=>changeMode('neighborhood')}><Compass size={17}/>{neighborhoodLabel}</button>
+        <button className="browse-intro-tab" aria-current={mode==='intro'?'page':undefined} onClick={()=>changeMode('intro')}><BookOpen size={17}/>서비스 소개</button>
       </nav>
       <nav className="lp-header-actions" aria-label="주 메뉴">
         <button className="commute-open" onClick={openWorkplace} aria-label="학교·직장 설정" title="학교·직장 설정"><BriefcaseBusiness size={17}/><span>학교·직장</span></button>
@@ -622,7 +663,7 @@ export default function App() {
     </header>
     {mode==='intro' ? <main id="lp-intro" tabIndex={-1} aria-label="서비스 소개">
       <Suspense fallback={<div className="lp-empty">서비스 소개를 불러오는 중이에요.</div>}>
-        <ServiceIntro onBrowse={()=>changeMode('listings','home-search')} onApply={applyIntroPreferences}
+        <ServiceIntro focusCriteria={focusIntroCriteria} focusCriterion={introInfoKey} onBrowse={()=>changeMode('listings','home-search')} onApply={applyIntroPreferences}
           workplace={workplace} initialMinutes={minutes} initialPreference={configuredCommutePreference} departure={times.outbound}
           initialRules={selectedEnvironmentRules(configuredFilters)} initialRequireAll={configuredFilters.requireAllPreferences} environmentCandidates={introEnvironmentCandidates}/>
       </Suspense>
@@ -631,9 +672,9 @@ export default function App() {
         checkCommute={commuteLimit!==null} onViewHomes={viewHomesFromClimateMap}/>
     </Suspense></div>:<>
       {!active && !mobileMap && <HomeSearch path={path} changePath={changePath} filters={configuredFilters} update={change} workplace={workplace}
-        selectedArea={mapScopeLabel || discoverySelection?.name} clearArea={mapScopeLabel ? clearMapScope : ()=>setDiscoverySelection(null)} openDestination={openWorkplace} minutes={minutes} changeMinutes={changeMinutes} departure={times.outbound} search={search}
-        commutePreference={configuredCommutePreference} changeCommutePreference={updateCommutePreference}
-        submitLabel={path==='destination'?destinationAction:'매물 검색'} openMore={openFilters} openClimateMap={()=>changeMode('neighborhood')} openIntro={()=>changeMode('intro')}/>}
+        selectedArea={mapScopeLabel || discoverySelection?.name} clearArea={mapScopeLabel ? clearMapScope : ()=>setDiscoverySelection(null)} openDestination={openWorkplace} minutes={configuredCommutePreference ? minutes : ''} departure={times.outbound} search={search}
+        applyQuick={applyQuick} openCriterion={openCriterion}
+        submitLabel={path==='destination'?destinationAction:'매물 검색'} openMore={openFilters} openPreferences={()=>changeMode('intro','intro-criteria')} openMap={showHomes?showMap:undefined}/>}
       {discovering && <div hidden={!!active || mobileMap}>
         <DiscoveryResults key={times.outbound} areas={areas} matching={matchingAreas} routes={discoveryRoutes} setRoutes={setDiscoveryRoutes} filters={filters} workplace={workplace}
           recheckBatch={recheckBatch} onRecheckFinished={finishAreaRecheck}
@@ -644,7 +685,7 @@ export default function App() {
       {showHomes && <main id="homes-workspace" tabIndex={-1} className={`lp-main ${mobileMap?'is-map-view':''} ${active?'is-detail-view':''} ${active && browseOrigin.current==='list'?'from-list':''}`}>
         {active&&<HomeDetails key={active.id} listing={active} commute={{workplace,times,pair:routes[active.id],onSettings:openWorkplace,retry,retryBlocked}} comparison={livingComparison([active])} photo={<ListingPhoto listing={active} large/>} places={nearbyPlaces} liveResults={liveNearby.results} onRetryNearby={liveNearby.retry} category={placeCategory} focusedPlace={focusedPlace} onCategory={chooseCategory} onPlace={choosePlace} onClose={close} onMap={()=>{setFocusedPlaceId(null);setFocusRequest({listingId:active.id,target:'home'});showMap();}} resultPosition={activeResultIndex>=0?activeResultIndex+1:undefined} resultCount={activeResultIndex>=0?results.length:undefined} onPrevious={activeResultIndex>0?()=>moveDetail(-1):undefined} onNext={activeResultIndex>=0&&activeResultIndex<results.length-1?()=>moveDetail(1):undefined} saved={favorites.includes(active.id)} compared={comparison.includes(active.id)} full={comparison.length===3} onSave={toggleActiveSave} onCompare={()=>toggleCompare(active.id)} onManageCompare={manageFullComparison} onNeighborhoodGuide={openNeighborhoodGuide} notify={setNotice}/>}
         <section inert={!!active} className="lp-results-panel" id="lp-results" tabIndex={-1} aria-label="월세 검색 결과">
-          <h2 className="browse-results-summary" aria-live="polite" aria-atomic="true">{filters.savedOnly?'관심 매물':resultArea+' 월세'} <b>{results.length.toLocaleString()}건</b></h2>
+          <h2 className="browse-results-summary" aria-live="polite" aria-atomic="true">{filters.savedOnly?'관심 매물':timeLimited&&!discoverySelection&&!preferredCommute?'이동 조건을 충족한 월세':resultArea+' 월세'} <b>{results.length.toLocaleString()}건</b></h2>
           <div className="browse-sort">
             <select aria-label="주택 유형" value={filters.category} onChange={e=>change({category:e.target.value as Category})}>{listingCategories.map(c=><option key={c} value={c}>{c==='전체'?'모든 주택 유형':c}</option>)}</select>
             {hasFilters && <button onClick={()=>resetFilters()}>초기화</button>}
@@ -662,8 +703,8 @@ export default function App() {
           {(cluster||inMap)&&<div className="lp-selection-note">{spatialResultLabel}<button onClick={clearMapScope}><X size={14}/>전체 위치</button></div>}
           <div className="lp-list" ref={resultRef}>
             {visible.map(l=><ListingCard key={l.id} listing={l} filters={filters}
-              outbound={timeLimited && discoverySelection ? verifiedRoute(discoveryRoutes[l.id]) : undefined}
-              preferredCommuteLimit={timeLimited && discoverySelection && preferredCommute ? Number(minutes) : undefined}
+              outbound={timeLimited ? verifiedRoute(discoveryRoutes[l.id]) : undefined}
+              preferredCommuteLimit={timeLimited && preferredCommute ? Number(minutes) : undefined}
               saved={favorites.includes(l.id)} compared={comparison.includes(l.id)} full={comparison.length===3} onSave={()=>toggleSave(l.id)} onCompare={()=>toggleCompare(l.id)} onOpen={()=>open(l.id)} onHover={setHovered}/>)}
             {emptyWithSpatial ? <div className="lp-empty"><MapPin size={32}/><h3>현재 지도 범위에 맞는 집이 없어요</h3>
               <p>같은 검색 조건으로 지도 범위를 넓혀보세요.</p>
@@ -679,17 +720,22 @@ export default function App() {
             : emptyWithPreferences ? <div className="lp-empty"><Search size={32}/><h3>필수 {relaxingEnvironment ? '생활환경 조건' : '거리 조건'}을 모두 충족한 집이 없어요</h3>
               <p>현재 지역과 예산 안에서 {relaxedCriteriaTitles} 조건을 선호로 바꿔 다시 비교해 보세요.</p>
               <button onClick={relaxPreferences}>{relaxedCriteriaLabel}을 선호로 바꾸기</button></div>
+            : timeLimited&&!discoverySelection&&!results.length ? <div className="lp-empty"><Clock3 size={32}/><h3>아직 이동 조건을 충족한 매물이 확인되지 않았어요</h3><p>위 동네 후보에서 경로를 더 확인하거나 이동 시간을 조정해 보세요.</p></div>
             : !results.length&&<div className="lp-empty">
               <Search size={32}/><h3>{emptyWithSaved?'관심 매물을 저장해 보세요':'조건에 맞는 월세가 없어요'}</h3>
               <p>{emptyWithSaved?'매물의 하트를 누르면 여기에 모아볼 수 있어요.':emptyWithQuery?'검색어를 지우고 다른 조건으로 찾아보세요.':emptyWithDetails?'예산과 필수 조건을 확인하고 조정할 항목을 골라 보세요.':'예산이나 면적, 지역 범위를 넓혀보세요.'}</p>
-              <button onClick={()=>emptyWithQuery?change({query:''}):emptyWithDetails?openFilters():resetFilters(filters.savedOnly&&favorites.length>0)}>
+              <button onClick={()=>{
+                if(emptyWithQuery){change({query:''});scrollToSection('lp-results');}
+                else if(emptyWithDetails)openFilters();
+                else resetFilters(filters.savedOnly&&favorites.length>0);
+              }}>
                 {emptyWithQuery?'검색어만 지우기':emptyWithDetails?'조건 조정하기':filters.savedOnly&&favorites.length>0?'관심 매물 전체 보기':'전체 월세 보기'}
               </button></div>}
             {visible.length<results.length&&<button className="lp-load-more" onClick={()=>setPage(p=>p+1)}>월세 더 보기<ChevronDown size={17}/><span>{visible.length} / {results.length}</span></button>}
             <footer className="lp-list-footer"><House size={19}/><strong>성남시 월세 매물</strong><p>추가 사진과 현재 계약 가능 여부는 매물 원문에서 확인하세요.</p><button onClick={()=>setDialog('guide')}>자료 안내<ArrowUpRight size={13}/></button></footer>
           </div>
         </section>
-        <section ref={mapPanelRef} tabIndex={-1} className="lp-map-panel" aria-label={active?'선택한 집과 주변 정보 지도':'지도에서 월세 찾기'}><div className="lp-map-topline"><span><MapPin size={15}/>{active?`${active.legalDong} · 선택한 집 주변`:`경기도 성남시${filters.district?' › '+filters.district:''}${mapAreaName?' › '+mapAreaName:''}`}</span><small className="service-area-key">성남시 밖</small>{active?<button className="lp-map-exit" onClick={close}>전체 매물<X size={14}/></button>:<label><input type="checkbox" checked={inMap} onChange={e=>{setInMap(e.target.checked);setPage(1);}}/>지도 안의 매물만</label>}</div><PropertyMap workplace={workplace} listings={eligible} markerListings={inMap && !active ? scopedListings : undefined} heatCondition={heatCondition} zoning={zoning} preserveViewport={!!cluster || inMap} selectedId={selected??hovered} activeListing={active} nearbyPlaces={nearbyPlaces} placeCategory={placeCategory} focusedPlace={focusedPlace} focusRequest={focusRequest} onFocusHandled={()=>setFocusRequest(null)} onPlace={choosePlace} onCategory={chooseCategory} onClearPlace={()=>setFocusedPlaceId(null)} onSelect={open} onCluster={selection=>{if(selected)close();setCluster(selection);setPage(1);}} onBounds={setBounds} onNeighborhoodGuide={openNeighborhoodGuide}/></section>
+        <section ref={mapPanelRef} tabIndex={-1} className={`lp-map-panel${mapPreview?' is-preview':''}`} aria-label={mapPreview?'성남 매물 지도 미리보기':active?'선택한 집과 주변 정보 지도':'지도에서 월세 찾기'}><div className="lp-map-interactions" inert={mapPreview}><div className="lp-map-topline"><span><MapPin size={15}/>{active?`${active.legalDong} · 선택한 집 주변`:`경기도 성남시${filters.district?' › '+filters.district:''}${mapAreaName?' › '+mapAreaName:''}`}</span><small className="service-area-key">성남시 밖</small>{active?<button className="lp-map-exit" onClick={close}>전체 매물<X size={14}/></button>:<label><input type="checkbox" checked={inMap} onChange={e=>{setInMap(e.target.checked);setPage(1);}}/>지도 안의 매물만</label>}</div><PropertyMap workplace={workplace} listings={eligible} markerListings={inMap && !active ? scopedListings : undefined} heatCondition={heatCondition} zoning={zoning} preserveViewport={!!cluster || inMap} selectedId={selected??hovered} activeListing={active} nearbyPlaces={nearbyPlaces} placeCategory={placeCategory} focusedPlace={focusedPlace} focusRequest={focusRequest} onFocusHandled={()=>setFocusRequest(null)} onPlace={choosePlace} onCategory={chooseCategory} onClearPlace={()=>setFocusedPlaceId(null)} onSelect={open} onCluster={selection=>{if(selected)close();setCluster(selection);setPage(1);}} onBounds={setBounds} onNeighborhoodGuide={openNeighborhoodGuide}/></div>{mapPreview && <button type="button" className="lp-map-preview-open" onClick={showMap}><span><Map size={16}/>지도 크게 보기</span></button>}</section>
       </main>}
       {showHomes && <div className="lp-mobile-view"><button onClick={()=>switchMobileView(!mobileMap)}>{mobileMap?<List size={17}/>:<Map size={17}/>}
         {active ? mobileMap?'매물 정보 보기':'주변 지도 보기' : mobileMap?'목록 보기':'지도 보기'}

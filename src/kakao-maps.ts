@@ -35,7 +35,7 @@ export interface KakaoMapsSdk {
   services: {
     Places: new () => {
       categorySearch(code: string, callback: (results: KakaoPlaceResult[], status: string) => void, options: { location: KakaoLatLng; radius: number; size: number; sort: string }): void;
-      keywordSearch(keyword: string, callback: (results: KakaoPlaceResult[], status: string) => void, options?: {size?: number}): void;
+      keywordSearch(keyword: string, callback: (results: KakaoPlaceResult[], status: string) => void, options?: { size?: number; location?: KakaoLatLng; radius?: number; sort?: string }): void;
     };
     Geocoder: new () => {
       addressSearch(address: string, callback: (results: KakaoAddressResult[], status: string) => void, options?: {size?: number}): void;

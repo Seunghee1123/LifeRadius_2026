@@ -1,0 +1,10 @@
+.wh-app .culture-access { display: grid; gap: .55rem; padding: .75rem 0; }
+.wh-app .culture-access > strong { font-size: .9375rem; }
+.wh-app .culture-picker { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
+.wh-app .culture-picker button { min-height: 2.75rem; padding: .375rem .75rem; border: 1px solid #d5ded7; border-radius: .5rem; background: #fff; color: #34423b; font: inherit; font-size: .875rem; cursor: pointer; }
+.wh-app .culture-picker button[aria-pressed="true"] { border-color: #41745d; background: #e8f2eb; color: #23533d; font-weight: 700; }
+.wh-app .culture-basis { display: block; color: #4f5d54; font-size: .8125rem; line-height: 1.45; }
+.wh-app .culture-value { color: #34423b; font-size: .875rem; overflow-wrap: anywhere; }
+.wh-app .culture-value a { color: #205e45; text-decoration: underline; text-underline-offset: .15em; }
+.wh-app .culture-value button { min-height: 2.75rem; padding: .25rem .375rem; border: 0; background: transparent; color: #205e45; text-decoration: underline; cursor: pointer; }
+.wh-app .culture-value strong { white-space: nowrap; }

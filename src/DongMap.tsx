@@ -80,6 +80,7 @@ function ThematicMap({
   parks,
   destination,
   onLibrary,
+  boundariesOnly,
 }: DongMapProps & {
   regions: Region[];
   highlighted: ReadonlySet<string>;
@@ -87,6 +88,7 @@ function ThematicMap({
   parks: ParkShape[];
   destination: Workplace | null;
   onLibrary: (library: Library) => void;
+  boundariesOnly: boolean;
 }) {
   const patternId = useId().replace(/:/g, '');
   const maskId = patternId + '-outside-city';
@@ -225,11 +227,11 @@ function ThematicMap({
               key={r.id}
               d={r.path}
               className={'dm-dong' + (available ? ' dm-selectable' : '')}
-              fill={available ? (value === null ? `url(#${patternId})` : layerColor(value, metric)) : '#E4E6DC'}
+              fill={available ? (boundariesOnly ? '#DCE8DA' : value === null ? `url(#${patternId})` : layerColor(value, metric)) : '#E4E6DC'}
               role={available ? 'button' : undefined}
               tabIndex={available ? 0 : undefined}
               aria-hidden={!available}
-              aria-label={`${r.district} ${r.name}, ${scales[metric].label} ${layerLabel(value, metric)}`}
+              aria-label={`${r.district} ${r.name}${boundariesOnly ? "" : `, ${scales[metric].label} ${layerLabel(value, metric)}`}`}
               aria-pressed={available ? r.id === selectedId : undefined}
               onClick={() => {
                 if (available && !preventClick.current) onSelect(r.id);
@@ -242,7 +244,7 @@ function ThematicMap({
               onBlur={() => setHovered(null)}
             >
               <title>
-                {r.district} {r.name} · {layerLabel(value, metric)}
+                {r.district} {r.name}{!boundariesOnly && ` · ${layerLabel(value, metric)}`}
               </title>
             </path>
           );
@@ -357,7 +359,8 @@ function ThematicMap({
   );
 }
 
-export default function DongMap({ metric, commutes, selectedId, visibleIds, onSelect, workplace, onOpenGuide }: Omit<DongMapProps, 'metric'> & { metric: MapMetric; workplace: Workplace; onOpenGuide: () => void }) {
+export default function DongMap({ metric, commutes, selectedId, visibleIds, onSelect, workplace, onOpenGuide, showCultureBoundariesOnly = false }: Omit<DongMapProps, 'metric'> & { metric: MapMetric; workplace: Workplace; onOpenGuide: () => void; showCultureBoundariesOnly?: boolean }) {
+  const boundariesOnly = metric === 'culture' && showCultureBoundariesOnly;
   const [characterLayer, setCharacterLayer] = useState<CharacterLayer>('residential');
   const layer = metric === 'neighborhood' ? characterLayer : metric;
   const current = selectedId ? profiles.get(selectedId) : undefined;
@@ -395,8 +398,8 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
   const visibleKey = [...(visibleIds ?? allIds)].sort().join('|');
   const highlighted = useMemo(() => new Set(visibleKey ? visibleKey.split('|') : []), [visibleKey]);
   const facilities = useMemo(
-    () => (showLibraries ? libraries.filter((item) => highlighted.has(item.climate_emd_code)) : []),
-    [highlighted, showLibraries],
+    () => (showLibraries && !boundariesOnly ? libraries.filter((item) => highlighted.has(item.climate_emd_code)) : []),
+    [highlighted, showLibraries, boundariesOnly],
   );
   function selectLibrary(library: Library) {
     onSelect(library.climate_emd_code);
@@ -404,7 +407,7 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
   }
   const shownLibrary =
     activeLibrary &&
-    showLibraries &&
+    showLibraries && !boundariesOnly &&
     highlighted.has(activeLibrary.climate_emd_code) &&
     selectedId === activeLibrary.climate_emd_code
       ? activeLibrary
@@ -434,11 +437,11 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
         strokeColor: active ? '#24483E' : '#636D62',
         strokeWeight: active ? 3 : 1,
         strokeOpacity: enabled ? 0.85 : 0.25,
-        fillColor: enabled ? layerColor(valueOf(id, layer, commutes), layer) : missingColor,
+        fillColor: enabled ? boundariesOnly ? '#DCE8DA' : layerColor(valueOf(id, layer, commutes), layer) : missingColor,
         fillOpacity: enabled ? 0.68 : 0.19,
       };
     },
-    [highlighted, layer, commutes, selectedId],
+    [highlighted, layer, commutes, selectedId, boundariesOnly],
   );
   const info = scales[layer];
   return (
@@ -473,6 +476,7 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
               regions={regions}
               highlighted={highlighted}
               metric={layer}
+              boundariesOnly={boundariesOnly}
               commutes={commutes}
               selectedId={selectedId}
               onSelect={selectDong}
@@ -553,7 +557,7 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
             <Trees size={14} />
             공원 경계
           </button>
-          <button
+          {!boundariesOnly && <button
             type="button"
             className="dm-library-toggle"
             aria-pressed={showLibraries}
@@ -564,7 +568,7 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
           >
             <BookOpen size={14} />
             공립 작은도서관{showLibraries ? ' ' + facilities.length + '곳' : ''}
-          </button>
+          </button>}
           <button
             type="button"
             className="dm-library-toggle"
@@ -586,6 +590,7 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
           공원 도형을 읽는 중…
         </p>
       )}
+      {boundariesOnly ? <p className="dm-layer-status">지도에서 동네를 선택하면 위에 시설까지의 거리가 표시돼요.</p> : <>
       <div className="dm-legend" aria-label={info.label + ' 범례'}>
         <div className="dm-legend-title">
           <strong>{info.label}</strong>
@@ -631,6 +636,7 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
         <small>경계 · 행정동{showLibraries ? '　시설 · 공립 작은도서관' : ''}</small>
       </div>
       <DongLegendGuide layer={layer} dong={current} onOpenGuide={onOpenGuide} />
+      </>}
     </div>
   );
 }

@@ -83,6 +83,14 @@ function buildRegion(feature: Feature): Region {
   };
 }
 
+/** Inverse of the same interior label point used on the district map. */
+export function regionReferencePoint(region: Region): LonLat {
+  const [x, y] = region.label;
+  const origin = Math.log(Math.tan(Math.PI / 4 + (37.4 * Math.PI) / 360));
+  const mercator = origin - y * Math.PI / (5000 * 180);
+  return [127 + x / 5000, (2 * Math.atan(Math.exp(mercator)) - Math.PI / 2) * 180 / Math.PI];
+}
+
 let cachedRegions: Promise<Region[]> | undefined;
 export function getRegions(): Promise<Region[]> {
   cachedRegions ??= fetch(import.meta.env.BASE_URL + 'data/seongnam_dongs.geojson')

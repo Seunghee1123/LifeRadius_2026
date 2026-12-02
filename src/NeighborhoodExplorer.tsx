@@ -18,6 +18,8 @@ import {
   X,
 } from 'lucide-react';
 import DongMap, { CommuteHomes } from './DongMap';
+import { CultureBasis, CulturePicker, CultureValue } from './CultureAccess';
+import { cultureFacilityLabel, type CultureFacility } from './culture-access';
 import { layerLabel, layerValue, mapMetrics, summarizeCommutes, type MapMetric, type DongCommute } from './dong-layers';
 import { defaultWorkplace, type Workplace } from './workplace';
 import { dongs, districts, snapshotDate, type Dong } from './dong-data';
@@ -99,15 +101,18 @@ function Dialog({
     </dialog>
   );
 }
-function Compare({ entries, workplace, commutes, change }: { entries: Dong[]; workplace: Workplace; commutes: ReadonlyMap<string,DongCommute>; change: (id: string) => void }) {
-  const rows: { name: string; render: (d: Dong) => string }[] = [
+function Compare({ entries, workplace, commutes, change, facility, onFacilityChange }: {
+  entries: Dong[]; workplace: Workplace; commutes: ReadonlyMap<string, DongCommute>; change: (id: string) => void;
+  facility: CultureFacility; onFacilityChange: (value: CultureFacility) => void;
+}) {
+  const rows: { name: string; render: (d: Dong) => ReactNode }[] = [
     { name: '출퇴근 편의 · ' + workplace.name + '까지', render: d => {
       const stats = commutes.get(d.climate_emd_code);
       return stats ? `직선 ${number(stats.medianKm)}km · 매물 ${stats.homes.length}개 중앙값` : '해당 매물 없음';
     } },
     { name: '공원 점수', render: d => `${metricValue(d,'park')} · 상위 ${number(d.metrics.park.percentile.top_pct)}%` },
     { name: '공원·조성녹지 면적 비중', render: d => percent(d.metrics.park.mapped_created_green_pct) },
-    { name: '문화·여가 접근성', render: d => `공립 작은도서관 ${d.metrics.culture.verified_small_library_n}곳` },
+    { name: '문화·여가 접근성 · ' + cultureFacilityLabel(facility), render: d => <CultureValue dong={d} facility={facility}/> },
     { name: '에너지 부담 · 33㎡ 추정 비용', render: d => d.metrics.energy.value === null ? energyReason(d) : metricValue(d,'energy') },
     { name: `${mapMetrics.heat.name} · 10등급 면적 비율`, render: d => `${metricValue(d,'heat')} · 낮은 쪽 ${number(d.metrics.heat.percentile.top_pct)}%` },
     { name: `${mapMetrics.neighborhood.name} · 용도지역`, render: d => `주거지역 ${layerLabel(layerValue(d, 'residential'), 'residential')} · 상업지역 ${layerLabel(layerValue(d, 'commercial'), 'commercial')}` },
@@ -151,6 +156,11 @@ function Compare({ entries, workplace, commutes, change }: { entries: Dong[]; wo
       </div>
       {entries.length > 0 ? (
         <>
+          <div className="culture-access">
+            <strong>문화·여가 접근성</strong>
+            <CulturePicker facility={facility} onChange={onFacilityChange}/>
+            <CultureBasis facility={facility}/>
+          </div>
           <div className="compare-scroll" tabIndex={0} role="region" aria-label="행정동 비교표">
             <table>
               <thead>
@@ -177,8 +187,7 @@ function Compare({ entries, workplace, commutes, change }: { entries: Dong[]; wo
             </table>
           </div>
           <p className="compare-note">
-            {neighborhoodRankHint} 에너지 비용은 같은 면적에 고정 요금을 적용한
-            시나리오이고, 도서관 수는 확인한 공립 작은도서관 21곳에 한정돼요.
+            {neighborhoodRankHint} 에너지 비용은 같은 면적에 고정 요금을 적용한 시나리오예요.
           </p>
         </>
       ) : (
@@ -193,6 +202,10 @@ function Compare({ entries, workplace, commutes, change }: { entries: Dong[]; wo
 }
 
 type Pane = 'list' | 'map' | 'detail';
+type NeighborhoodBrowseState = {
+  query: string; district: string; selectedId: string; metric: MapMetric;
+  pane: Pane; favoritesOnly: boolean; sort: string; facility?: CultureFacility;
+};
 interface ExplorerProps {
   initialDistrict?: string;
   workplace?: Workplace;
@@ -201,17 +214,19 @@ interface ExplorerProps {
   onViewHomes?: (code: string, name: string) => void;
 }
 export default function NeighborhoodExplorer({ initialDistrict = '전체', workplace = defaultWorkplace, homeCounts, checkCommute = false, onViewHomes }: ExplorerProps) {
-  const [query, setQuery] = useState('');
-  const [district, setDistrict] = useState(initialDistrict);
-  const [selectedId, setSelectedId] = useState(dongs[0]?.climate_emd_code ?? '');
-  const [metric, setMetric] = useState<MapMetric>('park');
+  const [previous] = useState<NeighborhoodBrowseState | undefined>(() => history.state?.neighborhoodBrowse);
+  const [query, setQuery] = useState(previous?.query ?? '');
+  const [district, setDistrict] = useState(previous?.district ?? initialDistrict);
+  const [selectedId, setSelectedId] = useState(previous?.selectedId ?? dongs[0]?.climate_emd_code ?? '');
+  const [metric, setMetric] = useState<MapMetric>(previous?.metric ?? 'park');
+  const [facility, setFacility] = useState<CultureFacility>(previous?.facility ?? 'library');
   const commutes = useMemo(() => summarizeCommutes(workplace), [workplace]);
-  const [pane, setPane] = useState<Pane>('map');
+  const [pane, setPane] = useState<Pane>(previous?.pane ?? 'map');
   const [dialog, setDialog] = useState<'compare' | 'source' | 'detail' | null>(null);
   const [comparison, setComparison] = useState(() => readIds(comparisonKey, 3));
   const [favorites, setFavorites] = useState(() => readIds(favoritesKey));
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [sort, setSort] = useState('code');
+  const [favoritesOnly, setFavoritesOnly] = useState(previous?.favoritesOnly ?? false);
+  const [sort, setSort] = useState(previous?.sort ?? 'code');
   const cleaned = query.normalize('NFC').replace(/\s/g, '');
   const visible = dongs.filter(
     (d) =>
@@ -224,7 +239,14 @@ export default function NeighborhoodExplorer({ initialDistrict = '전체', workp
   const homeCount = current && homeCounts ? homeCounts.get(current.climate_emd_code) ?? 0 : undefined;
   const homesAction = current && onViewHomes && (
     <button type="button" className="dong-view-homes" disabled={homeCount === 0}
-      onClick={() => onViewHomes(current.climate_emd_code, current.dong)}>
+      onClick={() => {
+        const neighborhoodBrowse: NeighborhoodBrowseState = {
+          query, district, selectedId: current.climate_emd_code, metric, pane, favoritesOnly, sort, facility,
+        };
+        // The housing results get their own history entry. Back restores this view.
+        history.replaceState({ ...history.state, neighborhoodBrowse }, '');
+        onViewHomes(current.climate_emd_code, current.dong);
+      }}>
       <House size={16} aria-hidden="true" />
       {homeCount === 0 ? '현재 조건에 맞는 매물이 없어요'
         : checkCommute ? `${current.dong} 이동 시간 확인`
@@ -286,6 +308,7 @@ export default function NeighborhoodExplorer({ initialDistrict = '전체', workp
               setPane('map');
               setDialog(null);
               setMetric('park');
+              setFacility('library');
               setSelectedId(dongs[0].climate_emd_code);
             }}
             aria-label="취향세권 처음으로"
@@ -453,11 +476,17 @@ export default function NeighborhoodExplorer({ initialDistrict = '전체', workp
                   );
                 })}
               </div>
+              {metric === 'culture' && <div className="culture-access">
+                <CulturePicker facility={facility} onChange={setFacility}/>
+                {current && <div className="culture-value"><b>{current.dong}</b>{' · '}<CultureValue dong={current} facility={facility}/></div>}
+                <CultureBasis facility={facility}/>
+              </div>}
             </div>
             <div className="map-stage">
               <DongMap
                 workplace={workplace}
                 metric={metric}
+                showCultureBoundariesOnly={facility !== 'library'}
                 commutes={commutes}
                 visibleIds={ids}
                 selectedId={current?.climate_emd_code ?? null}
@@ -524,9 +553,13 @@ export default function NeighborhoodExplorer({ initialDistrict = '전체', workp
                       <div>
                         <div className="summary-line">
                           <span>{m.title}</span>
-                          <strong>{m.value}</strong>
+                          <strong>{m.key === 'culture' && metric === 'culture' ? cultureFacilityLabel(facility) : m.value}</strong>
                         </div>
-                        <small>{m.detail}</small>
+                        {m.key === 'culture' && metric === 'culture' ? <div className="culture-access">
+                          <CulturePicker facility={facility} onChange={setFacility}/>
+                          <CultureValue dong={current} facility={facility}/>
+                          <CultureBasis facility={facility}/>
+                        </div> : <small>{m.detail}</small>}
                         {m.key === 'commute' && <CommuteHomes commute={commutes.get(current.climate_emd_code)} dongName={current.dong}/>}
                       </div>
                     </div>
@@ -580,6 +613,7 @@ export default function NeighborhoodExplorer({ initialDistrict = '전체', workp
             commutes={commutes}
             entries={comparison.map((id) => dongs.find((d) => d.climate_emd_code === id)!)}
             change={toggleCompare}
+            facility={facility} onFacilityChange={setFacility}
           />
         </Dialog>
       )}

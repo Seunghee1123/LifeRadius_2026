@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { QuickCriterion } from './HomeCriteria';
 import CommutePreferenceFields from './CommutePreferenceFields';
 import EnvironmentInformation from './EnvironmentInformation';
 import EnvironmentPreferenceFields from './EnvironmentPreferenceFields';
@@ -10,7 +11,9 @@ import { commuteLimits, type CommutePreference } from './search-session';
 import type { Workplace } from './workplace';
 import './service-intro.css';
 
-export default function ServiceIntro({ onBrowse, onApply, workplace, initialMinutes, initialPreference, departure, initialRules, initialRequireAll, environmentCandidates }: {
+export default function ServiceIntro({ focusCriteria, focusCriterion, onBrowse, onApply, workplace, initialMinutes, initialPreference, departure, initialRules, initialRequireAll, environmentCandidates }: {
+  focusCriteria: boolean;
+  focusCriterion?: QuickCriterion;
   onBrowse: () => void;
   onApply: (rules: EnvironmentRules, requireAll: boolean, commute?: { workplace: Workplace; minutes: string; preference: CommutePreference }) => void;
   workplace: Workplace;
@@ -48,6 +51,17 @@ export default function ServiceIntro({ onBrowse, onApply, workplace, initialMinu
       if (unknown) coverage.unknown += 1;
     }
   }
+
+  useEffect(() => {
+    if (focusCriteria) jumpToCriteria();
+  }, [focusCriteria]);
+
+  useEffect(() => {
+    if (!focusCriterion) return;
+    const detail = document.getElementById('criterion-info-'+focusCriterion);
+    detail?.querySelector('summary')?.focus({preventScroll:true});
+    detail?.scrollIntoView({block:'start'});
+  }, [focusCriterion]);
 
   function jumpToCriteria() {
     criteriaHeading.current?.focus({ preventScroll: true });
@@ -90,7 +104,7 @@ export default function ServiceIntro({ onBrowse, onApply, workplace, initialMinu
       <div className="service-intro-container">
         <h2 id="intro-information">당신의 일상에는 무엇이 중요한가요?</h2>
         <p>항목을 열면 의미와 확인 방법을 볼 수 있어요.</p>
-        <EnvironmentInformation introduction/>
+        <EnvironmentInformation introduction focusCriterion={focusCriterion}/>
         <p>미처 생각하지 못했던 주거환경을 발견하고, 나에게 중요한 요소를 집을 고르는 기준에 더해 보세요.</p>
       </div>
     </section>
@@ -101,8 +115,8 @@ export default function ServiceIntro({ onBrowse, onApply, workplace, initialMinu
         <p>더 비싼 집을 찾는 것이 아니라, 주어진 조건 안에서 나의 생활 방식에 더 잘 맞는 집을 찾는 것.</p>
         <p>어떤 형태의 집에 살든, 누구나 자신이 살아갈 환경을 충분히 알고 선택할 수 있는 것.</p>
         <p>그것이 취향세권이 만들고 싶은 변화입니다.</p>
-        <div className="service-intro-start">
-          <h3 tabIndex={-1} ref={criteriaHeading}>당신만의 취향세권을 찾아보세요.</h3>
+        <div className="service-intro-start" aria-labelledby="intro-criteria">
+          <h3 id="intro-criteria" tabIndex={-1} ref={criteriaHeading}>당신만의 취향세권을 찾아보세요.</h3>
           <p>항목을 고르고, 나에게 맞는 조건을 설정해 보세요.</p>
           <div className="service-intro-preference-options" role="group" aria-label="중요한 생활환경 항목">
             <label className="commute-preference-toggle">
