@@ -8,9 +8,11 @@ export type Importance = typeof preferenceImportance[number]['value'];
 
 import { walkingMetersPerMinute, walkingLabel } from './walking.ts';
 
-export const quickWalkingLimits = [3, 5, 7, 10, 15, 20, 25, 30].map(minutes => minutes * walkingMetersPerMinute);
-const distanceLimits = [...new Set([50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, ...quickWalkingLimits])].sort((a,b)=>a-b);
+export const quickWalkingLimits = [5, 10, 15].map(minutes => minutes * walkingMetersPerMinute);
+const distanceLimits = [...new Set([50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 225, 525, 1875, 2250, ...quickWalkingLimits])].sort((a,b)=>a-b);
 
+export const quickEnergyLimits: readonly number[] = [30000, 35000, 40000];
+export const quickHeatLimits: readonly number[] = [25, 50, 75];
 export const energyBasis = '단독주택의 전기·가스 사용량을 33㎡로 환산한 행정동별 월 비용 중앙값이에요.';
 export const heatTitle = '동네 더위';
 export const heatBasis = '열환경 등급을 매긴 면적 중 가장 더운 10등급의 비율이 낮은 순으로 성남시 50개 행정동을 비교해요.';

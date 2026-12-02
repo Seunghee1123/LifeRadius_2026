@@ -304,3 +304,9 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   .lp-app .browse-sort { padding-inline: 8px; gap: 4px; }
   .lp-app .browse-sort select { max-width: 36%; min-width: 0; }
 }
+.browse-navigation .browse-intro-tab:not([aria-current=page]) { color: var(--browse-muted); }
+.discovery-actions button.route-batch-next:not(:disabled) { color: #fff; background: #245c47; border-color: #245c47; }
+.discovery-actions button.route-batch-next:hover:not(:disabled) { background: #194c38; }
+.hc-energy-house { display: block; }
+/* Prototype: omit diagnostic callouts without hiding decision data or recovery actions. */
+.lp-app :is(.lp-location-warning,.comparison-budget-alert,.comparison-time-alert,.decision-limit-alert,.lp-nearby-error,.lp-map-message) { display: none; }

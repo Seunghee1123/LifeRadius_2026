@@ -393,7 +393,6 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
   }, [showParks]);
   const [showLibraries, setShowLibraries] = useState(false);
   const [activeLibrary, setActiveLibrary] = useState<Library | null>(null);
-  const [kakaoError, setKakaoError] = useState(false);
   // Stable filter state keeps selection and metric changes from resetting the user's view.
   const visibleKey = [...(visibleIds ?? allIds)].sort().join('|');
   const highlighted = useMemo(() => new Set(visibleKey ? visibleKey.split('|') : []), [visibleKey]);
@@ -467,7 +466,6 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
                 styleFor={styleFor}
                 onError={() => {
                   setKakao(false);
-                  setKakaoError(true);
                 }}
               />
             </Suspense>
@@ -490,7 +488,6 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
           <div className="dm-loading" role="status">
             {failed ? (
               <>
-                <span>행정동 경계를 불러올 수 없습니다.</span>
                 <button
                   onClick={() => {
                     setFailed(false);
@@ -514,7 +511,6 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
               type="button"
               aria-pressed={kakao}
               onClick={() => {
-                setKakaoError(false);
                 setKakao(true);
               }}
             >
@@ -536,11 +532,6 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
               </div>
             )}
           </div>
-        )}
-        {kakaoError && (
-          <span className="dm-notice" role="status">
-            카카오맵 연결 실패 · 행정동 지도 표시 중
-          </span>
         )}
       </div>
       {regions && (
@@ -580,12 +571,7 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
           </button>
         </div>
       )}
-      {parksFailed && (
-        <p className="dm-layer-status" role="status">
-          공원 자료를 불러올 수 없습니다. 공원 경계를 눌러 다시 시도하세요.
-        </p>
-      )}
-      {showParks && !parks.length && (
+      {showParks && !parks.length && !parksFailed && (
         <p className="dm-layer-status" role="status">
           공원 도형을 읽는 중…
         </p>

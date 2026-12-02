@@ -66,7 +66,7 @@ function timeCell(minutes: number | null, note: string): Cell {
 function monthlyCommuteCell(home: Home, days: number): Cell {
   if (home.metrics.monthlyCommuteMinutes !== null)
     return timeCell(home.metrics.monthlyCommuteMinutes, `출근 + 퇴근 · 월 ${days}일`);
-  if (home.listing.dongMatchStatus !== 'matched') return { value: '매물 위치 확인 필요' };
+  if (home.listing.dongMatchStatus !== 'matched') return { value: '매물 위치 미제공' };
   const missing = [home.route?.outbound, home.route?.inbound].find(r => r?.status === 'error' || r?.status === 'unavailable');
   return { value: routeLabel(missing), note: '출근·퇴근 양방향 경로 기준' };
 }
@@ -83,7 +83,7 @@ function rankCell(rank: Summary['parkRank'], unit: string, basis: string): Cell 
 const commuteRows: Row[] = (['outbound','inbound'] as const).map(direction => ({
   label: direction === 'outbound' ? '집에서 목적지까지' : '목적지에서 집까지',
   read: h => {
-    if (h.listing.dongMatchStatus !== 'matched') return { value: '위치 확인 필요' };
+    if (h.listing.dongMatchStatus !== 'matched') return { value: '위치 미제공' };
     const route = h.route?.[direction];
     const transfer = route?.status === 'ready' ? (route.transfers ? ` · 환승 ${route.transfers}회` : ' · 환승 없음') : '';
     return { value: routeLabel(route), note: `${h.times[direction]} 출발${transfer}` };
@@ -205,7 +205,7 @@ function Assumptions({ preferences, onPreferencesChange }: HousingComparisonProp
 
 function EnergyUsage({ homes }: { homes: Home[] }) {
   return <details className="hc-sources"><summary>에너지 원자료 자세히<ChevronDown size={14} aria-hidden="true"/></summary>
-    <ul>{homes.map(({listing,metrics}) => <li key={listing.id}>{houseName(listing)} · 전기 {metrics.electricKwh === null ? '미확인' : quantity.format(metrics.electricKwh)+'kWh'} · 도시가스 {metrics.gasMj === null ? '미확인' : quantity.format(metrics.gasMj)+'MJ'}</li>)}</ul>
+    <ul>{homes.map(({listing,metrics}) => <li key={listing.id}><strong className="hc-energy-house">{houseName(listing)}</strong><span>전기 {metrics.electricKwh === null ? '미확인' : quantity.format(metrics.electricKwh)+'kWh'} · 도시가스 {metrics.gasMj === null ? '미확인' : quantity.format(metrics.gasMj)+'MJ'}</span></li>)}</ul>
     <p>출처: 33㎡ 기준 배분량</p>
   </details>;
 }

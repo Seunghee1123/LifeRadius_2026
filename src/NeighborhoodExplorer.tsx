@@ -237,7 +237,17 @@ export default function NeighborhoodExplorer({ initialDistrict = '전체', workp
       `성남시${d.district}${d.dong}`.includes(cleaned),
   );
   if (sort === 'name') visible.sort((a, b) => a.dong.localeCompare(b.dong, 'ko', { numeric: true }));
+  const dongList = useRef<HTMLDivElement>(null);
   const current = visible.find((d) => d.climate_emd_code === selectedId) ?? visible[0];
+  useEffect(() => {
+    const list = dongList.current;
+    const row = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!list || !row || !list.clientHeight) return;
+    const frame = list.getBoundingClientRect();
+    const selected = row.getBoundingClientRect();
+    if (selected.top < frame.top || selected.bottom > frame.bottom)
+      list.scrollTop += (selected.top + selected.bottom - frame.top - frame.bottom) / 2;
+  }, [current?.climate_emd_code, pane, sort, query, district, favoritesOnly]);
   const homeCount = current && homeCounts ? homeCounts.get(current.climate_emd_code) ?? 0 : undefined;
   const homesAction = current && onViewHomes && (
     <button type="button" className="dong-view-homes" disabled={homeCount === 0}
@@ -427,7 +437,7 @@ export default function NeighborhoodExplorer({ initialDistrict = '전체', workp
                 <option value="name">가나다순</option>
               </select>
             </div>
-            <div className="dong-list">
+            <div className="dong-list" ref={dongList}>
               {visible.map((d) => (
                 <button
                   key={d.climate_emd_code}

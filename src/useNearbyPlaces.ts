@@ -5,10 +5,9 @@ import type { Listing } from './listings';
 
 export function useNearbyPlaces(listing: Listing | null) {
   const [state, setState] = useState<{ key: string; results: PlaceSearchResults }>({ key: '', results: {} });
-  const [attempt, setAttempt] = useState(0);
   const key = listing ? `${listing.id}:${listing.lat}:${listing.lon}:${listing.dongMatchStatus}` : '';
   useEffect(() => {
-    if (!listing || listing.dongMatchStatus !== 'matched') return;
+    if (!listing || listing.dongMatchStatus !== 'matched' || !__KAKAO_JAVASCRIPT_KEY__.trim()) return;
     let disposed = false;
     const loading = Object.fromEntries(liveCategories.map(c => [c.id, { status: 'loading', places: [] }])) as PlaceSearchResults;
     setState({ key, results: loading });
@@ -24,8 +23,8 @@ export function useNearbyPlaces(listing: Listing | null) {
       if (!disposed) setState({ key, results: Object.fromEntries(liveCategories.map(c => [c.id, { status: 'error', places: [] }])) });
     });
     return () => { disposed = true; };
-  }, [key, attempt]);
+  }, [key]);
   // A route change immediately hides the previous home's response, even before the effect runs.
   const results = state.key === key && listing?.dongMatchStatus === 'matched' ? state.results : {};
-  return { results, places: Object.values(results).flatMap(r => r?.places ?? []), retry: () => setAttempt(n => n + 1) };
+  return { results, places: Object.values(results).flatMap(r => r?.places ?? []) };
 }

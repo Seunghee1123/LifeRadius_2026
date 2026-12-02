@@ -26,6 +26,7 @@ export interface SearchSession {
 }
 
 export const commuteLimits = ['15', '20', '30', '40', '45', '60', '90'] as const;
+export const quickCommuteLimits: readonly string[] = ['20', '30', '45', '60'];
 const sessionKey = 'wonhomes:search-session:v1';
 const numberFields = ['maxPrice', 'maxRent', 'maxMonthlyTotal', 'minArea', 'maxArea', 'workplaceRadiusKm'] as const;
 const decimalInput = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/;

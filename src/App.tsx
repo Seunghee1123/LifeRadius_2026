@@ -3,7 +3,7 @@ import { ArrowUpRight, BriefcaseBusiness, Check, ChevronDown, CircleHelp, Clock3
 import { SourceGuide } from './DongDetails';
 import { neighborhoodLabel } from './NeighborhoodGuide';
 import { appliedConditions, clearCondition, EnvironmentFilters } from './EnvironmentFilters';
-import { applyEnvironmentRule, comparisonBudgetAlert, environmentCriteria, environmentPreferenceFor, environmentValueLabel, hasEnvironmentPreferences, listingTypeConflict, matchesEnvironment, catalogPhotoCount, maintenanceLabel, emptyDetailFilters, emptyFilters, filterListings, filtersWithRequiredPreferences, listingCategories, listingIds, listingMetadata, listings, money, moneyUnit, monthlyTotal, preferenceConditionStatus, readSaved, searchTargetsDifferentArea, selectedEnvironmentRules, sortListings, type Category, type Filters, type Listing, type Sort } from './listings';
+import { applyEnvironmentRule, comparisonBudgetAlert, environmentCriteria, environmentPreferenceFor, environmentValueLabel, hasEnvironmentPreferences, listingTypeConflict, listingTypeLabel, matchesEnvironment, catalogPhotoCount, maintenanceLabel, emptyDetailFilters, emptyFilters, filterListings, filtersWithRequiredPreferences, listingCategories, listingIds, listingMetadata, listings, money, moneyUnit, monthlyTotal, preferenceConditionStatus, readSaved, searchTargetsDifferentArea, selectedEnvironmentRules, sortListings, type Category, type Filters, type Listing, type Sort } from './listings';
 import { adjustableEnvironment, adjustableEnvironmentKeys, defaultZoningType, formatEnvironmentLimit, isAdjustableEnvironmentKey, type EnvironmentRules } from './preference-settings';
 import { walkingLabel } from './walking';
 import thumbnails from './snapshot/dong-thumbnails.json' with { type: 'json' };
@@ -47,7 +47,7 @@ function LocationPreview({ listing, large = false }: { listing: Listing; large?:
   const Container = large ? 'div' : 'span';
   return <Container className={`lp-location-preview ${large ? 'is-large' : ''}`} data-tone={Number(listing.adminDongCode?.slice(-2) ?? 0)%3} aria-label={`${listing.adminDong ?? listing.legalDong} 내 제공 좌표 위치`}>
     <svg viewBox="0 0 240 160" aria-hidden="true"><defs><pattern id={`grid-${large ? 'l-' : ''}${listing.id}`} width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="currentColor" strokeWidth=".6"/></pattern></defs><rect width="240" height="160" fill={`url(#grid-${large ? 'l-' : ''}${listing.id})`}/>{shape && <path d={shape.path} className="lp-outline"/>}<circle cx={point[0]} cy={point[1]} r="18" className="lp-location-halo"/><circle cx={point[0]} cy={point[1]} r="7" className="lp-location-dot"/></svg>
-    <span className="lp-location-caption"><MapPin size={15}/>{listing.dongMatchStatus==='region_mismatch'?'위치 확인 필요':listing.adminDong ?? listing.legalDong}</span>
+    <span className="lp-location-caption"><MapPin size={15}/>{listing.adminDong ?? listing.legalDong}</span>
     <span className="lp-no-photo">위치 미리보기 · 사진은 매물 원문에서</span>
   </Container>;
 }
@@ -97,12 +97,12 @@ function ListingCard({ listing: l, filters, outbound, preferredCommuteLimit, sav
       aria-label={`${l.legalDong} ${l.type}, 월세와 관리비 ${price}, 보증금 ${money(l.depositKrw)}${moneyUnit(l.depositKrw)} 상세 보기`}>
       <span className="browse-photo"><ListingPhoto listing={l}/></span>
       <span className="browse-copy">
-        <span className="browse-location">{l.legalDong}<i/> {roomConflict ? '구조 확인 필요' : l.type}</span>
+        <span className="browse-location">{l.legalDong}{!roomConflict && <><i/> {listingTypeLabel(l.type)}</>}</span>
         <strong className="browse-price"><small>월 합계</small> {price}</strong>
         <span className="browse-spec">보증금 {money(l.depositKrw)}{moneyUnit(l.depositKrw)} · 월세 {money(l.monthlyRentKrw)}만원</span>
         {commuteId && <span className="card-commute" id={commuteId}>
           <Clock3 size={15} aria-hidden="true"/>
-          {outbound ? `편도 ${outbound.status === 'ready' ? '대중교통 ' : ''}${routeLabel(outbound)}${commuteFit}` : '이동 시간 확인 필요'}
+          {outbound ? `편도 ${outbound.status === 'ready' ? '대중교통 ' : ''}${routeLabel(outbound)}${commuteFit}` : '이동 시간 미제공'}
         </span>}
 
         <span className="browse-title">관리비 {maintenanceLabel(l)} · {l.areaM2 === null ? '면적 미제공' : `${number.format(l.areaM2)}㎡`} · {l.floor}</span>
@@ -115,8 +115,6 @@ function ListingCard({ listing: l, filters, outbound, preferredCommuteLimit, sav
           return <span className="listing-criterion-chip" key={key}><b>{adjustableEnvironment[key].cardLabel}</b> {metric}{status === '조건 충족' && <Check size={12} aria-label="조건 충족"/>}</span>;
         })}</span>}
         <span className="browse-title browse-description" id={'title-'+l.id}>{l.complex || l.title}</span>
-        {roomConflict && <span className="lp-location-warning">분류 {l.type} · 제목 {roomConflict}</span>}
-        {l.dongMatchStatus === 'region_mismatch' && <span className="lp-location-warning">광고 위치 확인 필요</span>}
       </span>
     </button>
     <button className="browse-favorite" aria-label={`${l.legalDong} ${l.type} 관심 매물 ${saved ? '해제' : '저장'}`}
@@ -694,7 +692,7 @@ export default function App() {
           onRelaxEnvironment={!discoverySelection && emptyWithPreferences ? relaxPreferences : undefined}
           onRestoreIndividualPreferences={!discoverySelection && canRestoreIndividualPreferences ? restoreIndividualPreferences : undefined}/></div>}
       {showHomes && <main id="homes-workspace" tabIndex={-1} className={`lp-main ${mobileMap?'is-map-view':''} ${active?'is-detail-view':''} ${active && browseOrigin.current==='list'?'from-list':''}`}>
-        {active&&<HomeDetails key={active.id} listing={active} commute={{workplace,times,pair:routes[active.id],onSettings:openWorkplace,retry,retryBlocked}} comparison={livingComparison([active])} photo={<ListingPhoto listing={active} large/>} places={nearbyPlaces} liveResults={liveNearby.results} onRetryNearby={liveNearby.retry} category={placeCategory} focusedPlace={focusedPlace} onCategory={chooseCategory} onPlace={choosePlace} onClose={close} onMap={()=>{setFocusedPlaceId(null);setFocusRequest({listingId:active.id,target:'home'});showMap();}} resultPosition={activeResultIndex>=0?activeResultIndex+1:undefined} resultCount={activeResultIndex>=0?results.length:undefined} onPrevious={activeResultIndex>0?()=>moveDetail(-1):undefined} onNext={activeResultIndex>=0&&activeResultIndex<results.length-1?()=>moveDetail(1):undefined} saved={favorites.includes(active.id)} compared={comparison.includes(active.id)} full={comparison.length===3} onSave={toggleActiveSave} onCompare={()=>toggleCompare(active.id)} onManageCompare={manageFullComparison} onNeighborhoodGuide={openNeighborhoodGuide} notify={setNotice}/>}
+        {active&&<HomeDetails key={active.id} listing={active} commute={{workplace,times,pair:routes[active.id],onSettings:openWorkplace,retry,retryBlocked}} comparison={livingComparison([active])} photo={<ListingPhoto listing={active} large/>} places={nearbyPlaces} liveResults={liveNearby.results} category={placeCategory} focusedPlace={focusedPlace} onCategory={chooseCategory} onPlace={choosePlace} onClose={close} onMap={()=>{setFocusedPlaceId(null);setFocusRequest({listingId:active.id,target:'home'});showMap();}} resultPosition={activeResultIndex>=0?activeResultIndex+1:undefined} resultCount={activeResultIndex>=0?results.length:undefined} onPrevious={activeResultIndex>0?()=>moveDetail(-1):undefined} onNext={activeResultIndex>=0&&activeResultIndex<results.length-1?()=>moveDetail(1):undefined} saved={favorites.includes(active.id)} compared={comparison.includes(active.id)} full={comparison.length===3} onSave={toggleActiveSave} onCompare={()=>toggleCompare(active.id)} onManageCompare={manageFullComparison} onNeighborhoodGuide={openNeighborhoodGuide} notify={setNotice}/>}
         <section inert={!!active} className="lp-results-panel" id="lp-results" tabIndex={-1} aria-label="월세 검색 결과">
           <h2 className="browse-results-summary" aria-live="polite" aria-atomic="true">{filters.savedOnly?'관심 매물':timeLimited&&!discoverySelection&&!preferredCommute?'내 조건에 맞는 월세':resultArea+' 월세'} <b>{results.length.toLocaleString()}건</b></h2>
           <div className="browse-sort">

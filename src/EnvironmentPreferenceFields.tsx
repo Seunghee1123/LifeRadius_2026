@@ -10,7 +10,7 @@ export default function EnvironmentPreferenceFields({ criterion, rule, requiredB
 }) {
   const { title, label, rangeUnit, requiredLabel, basis } = adjustableEnvironment[criterion];
   const zone = rule.zone ?? defaultZoningType;
-  const options = environmentThresholdOptions(criterion, zone);
+  const options = environmentThresholdOptions(criterion, zone).filter(limit => criterion !== 'mildHeat' || limit !== 100 || rule.threshold === 100);
   return <fieldset className="environment-preference-fields">
     <legend>{title} 기준</legend>
     <div className="environment-preference-controls">

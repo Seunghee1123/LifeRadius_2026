@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Settings2, BookOpen, Building2, Info, RotateCcw, ThermometerSun, TrainFront, Trees, Zap } from 'lucide-react';
-import { adjustableEnvironment, adjustableEnvironmentKeys, defaultEnvironmentPreference, quickWalkingLimits, zoningKeys, zoningTypes, defaultZoningType, type AdjustableEnvironmentKey, type EnvironmentRules, type ZoningType } from './preference-settings';
-import { commuteLimits } from './search-session';
+import { adjustableEnvironment, adjustableEnvironmentKeys, defaultEnvironmentPreference, quickWalkingLimits, quickEnergyLimits, quickHeatLimits, zoningKeys, zoningTypes, defaultZoningType, type AdjustableEnvironmentKey, type EnvironmentRules, type ZoningType } from './preference-settings';
+import { quickCommuteLimits } from './search-session';
 import { walkingMetersPerMinute, walkingMinutes } from './walking';
 
 export type QuickCriterion = AdjustableEnvironmentKey | 'commute';
@@ -62,13 +62,13 @@ export default function HomeCriteria({ rules, setRules, minutes, setMinutes, ope
       <div className="home-criterion" data-active={!!minutes}>
         <div className="home-criterion-heading"><TrainFront size={17} aria-hidden="true"/><label htmlFor="commute-limit">출퇴근</label>{info('commute','출퇴근')}</div>
         <select id="commute-limit" aria-label="출퇴근 편도 소요 시간" value={minutes} onChange={e=>setMinutes(e.currentTarget.value)}>
-          <option value="">선택 안 함</option>{commuteLimits.map(n=><option key={n} value={n}>{n}분 이내</option>)}
+          <option value="">선택 안 함</option>{[...new Set([...quickCommuteLimits, ...(minutes ? [minutes] : [])])].sort((a,b)=>Number(a)-Number(b)).map(n=><option key={n} value={n}>{n}분 이내</option>)}
         </select>
       </div>
       {adjustableEnvironmentKeys.map(key=>{
         const rule = rules[key], Icon = icons[key], label = adjustableEnvironment[key].title;
         const walking = isWalk(key);
-        const thresholds = walking ? quickWalkingLimits : adjustableEnvironment[key].options;
+        const thresholds = walking ? quickWalkingLimits : key === 'lowEnergy' ? quickEnergyLimits : key === 'mildHeat' ? quickHeatLimits : adjustableEnvironment[key].options;
         const allThresholds = rule && !thresholds.includes(rule.threshold) ? [...thresholds,rule.threshold].sort((a,b)=>a-b) : thresholds;
         return <div className="home-criterion" data-active={!!rule} key={key}>
           <div className="home-criterion-heading"><Icon size={17} aria-hidden="true"/><label htmlFor={'quick-'+key}>{label}</label>{info(key,label)}</div>

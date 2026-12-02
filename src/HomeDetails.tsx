@@ -4,7 +4,7 @@ import CommuteSection, { routeLabel, type CommuteSectionProps } from './CommuteS
 import EnvironmentInformation from './EnvironmentInformation';
 import { PlaceIcon } from './PlaceIcon';
 import { SourceGuide, energyReason, metricValue, overview } from './DongDetails';
-import { advertisedParking, distanceLabel, listingTypeConflict, maintenanceLabel, dongByCode, money, moneyUnit, monthlyTotal, type Listing } from './listings';
+import { advertisedParking, distanceLabel, listingTypeLabel, maintenanceLabel, dongByCode, money, moneyUnit, monthlyTotal, type Listing } from './listings';
 import { fitnessFor, placeCategories, placeCategoryInfo, type NearbyPlace, type PlaceCategory } from './surroundings';
 import { liveCategories, type PlaceSearchResults } from './nearby-places';
 import { walkingLabel } from './walking';
@@ -17,7 +17,6 @@ interface Props {
   commute: Omit<CommuteSectionProps, 'listing'>;
   places: NearbyPlace[];
   liveResults: PlaceSearchResults;
-  onRetryNearby: () => void;
   category: PlaceCategory;
   focusedPlace: NearbyPlace | null;
   onCategory: (category: PlaceCategory) => void;
@@ -42,28 +41,30 @@ const nearbyPageSize = 8;
 const overviewCategories = ['subway', 'convenience', 'park'] as const;
 
 function placeOverviewStatus(matched: boolean, status?: string) {
-  if (!matched) return '위치 확인 필요';
+  if (!matched) return '위치 미제공';
   if (status === 'empty') return '1km 내 검색 결과 없음';
-  if (status === 'error') return '조회 실패';
   if (status === 'unavailable') return '자료 없음';
   return '조회 중';
 }
 
-export default function HomeDetails({ listing: l, photo, comparison, commute, places, liveResults, onRetryNearby, category, focusedPlace, onCategory, onPlace, onClose, onMap, resultPosition, resultCount, onPrevious, onNext, saved, compared, full, onSave, onCompare, onManageCompare, onNeighborhoodGuide, notify }: Props) {
+export default function HomeDetails({ listing: l, photo, comparison, commute, places, liveResults, category, focusedPlace, onCategory, onPlace, onClose, onMap, resultPosition, resultCount, onPrevious, onNext, saved, compared, full, onSave, onCompare, onManageCompare, onNeighborhoodGuide, notify }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const dong = l.adminDongCode ? dongByCode.get(l.adminDongCode) : null;
   const fitness = fitnessFor(l);
   const total = monthlyTotal(l);
   const commuteSummary = l.dongMatchStatus === 'matched'
     ? `갈 때 ${routeLabel(commute.pair?.outbound)} · 올 때 ${routeLabel(commute.pair?.inbound)}`
-    : '출퇴근 · 매물 위치 확인 필요';
+    : '출퇴근 자료 미제공';
   const [showAllPlaces, setShowAllPlaces] = useState(false);
   const matching = category === 'all' ? places : places.filter(p => p.category === category);
   const visible = category === 'all' && !showAllPlaces ? matching.slice(0, nearbyPageSize) : matching;
   useEffect(() => { setShowAllPlaces(false); }, [category, l.id]);
   const relevant = liveCategories.filter(c => category === 'all' || category === c.id);
-  const loading = relevant.some(c => !liveResults[c.id] || liveResults[c.id]?.status === 'loading');
-  const failures = relevant.filter(c => liveResults[c.id]?.status === 'error');
+  const loading = relevant.some(c => liveResults[c.id]?.status === 'loading');
+  const livePlacesPresent = matching.some(p => p.sourceId === 'KAKAO_PLACES');
+  const staticParksPresent = matching.some(p => p.category === 'park');
+  const staticLibrariesPresent = matching.some(p => p.category === 'library');
+  const sources = [livePlacesPresent && '카카오 장소 검색', staticParksPresent && '경기기후지도 공원 경계', staticLibrariesPresent && '성남시 공립 작은도서관'].filter(Boolean);
   const empty = relevant.filter(c => liveResults[c.id]?.status === 'empty');
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [l.id]);
   const jump = (section: string) => {
@@ -80,12 +81,12 @@ export default function HomeDetails({ listing: l, photo, comparison, commute, pl
     <div className="lp-home-content">
       <header className="lp-home-heading">
         <div className="lp-home-title lp-overview-titlebar">
-          <span><MapPin size={14}/>{l.district} {l.legalDong}{l.complex && ` · ${l.type}`}</span>
+          <span><MapPin size={14}/>{l.district} {l.legalDong}{l.complex && ` · ${listingTypeLabel(l.type)}`}</span>
           <button className={`lp-save ${saved ? 'is-saved' : ''}`} aria-label={saved ? '관심 매물 해제' : '관심 매물 저장'} aria-pressed={saved} onClick={onSave}>
             <Heart size={19} fill={saved ? 'currentColor' : 'none'}/>
           </button>
         </div>
-        <h1 className="lp-overview-name" id="home-heading" ref={heading} tabIndex={-1}>{l.complex || `${l.legalDong} ${l.type}`}</h1>
+        <h1 className="lp-overview-name" id="home-heading" ref={heading} tabIndex={-1}>{l.complex || `${l.legalDong} ${listingTypeLabel(l.type)}`}</h1>
         <dl className="lp-overview-price">
           <div><dt>보증금</dt><dd>{money(l.depositKrw)}{l.depositKrw !== null && <small>{moneyUnit(l.depositKrw)}</small>}</dd></div>
           <div><dt>월세 + 관리비</dt><dd>{total === null ? '합계 미확인' : money(total)}{total !== null && <small>{moneyUnit(total)}</small>}</dd></div>
@@ -101,6 +102,7 @@ export default function HomeDetails({ listing: l, photo, comparison, commute, pl
             const { label } = placeCategoryInfo(id);
             const place = places.find(item => item.category === id);
             const status = id === 'park' ? 'unavailable' : liveResults[id]?.status;
+            if (!place && status !== 'loading') return null;
             const disabledText = placeOverviewStatus(l.dongMatchStatus === 'matched', status);
             return <button
               key={id}
@@ -121,7 +123,6 @@ export default function HomeDetails({ listing: l, photo, comparison, commute, pl
           })}
         </div>
         {photo}
-        {listingTypeConflict(l) && <p className="lp-location-warning">매물 구조 확인 필요 · 원본 분류 {l.type} / 제목 {listingTypeConflict(l)}</p>}
         <p className="lp-home-description">{l.title}</p>
         <div className="lp-home-actions"><a href={l.sourceUrl} target="_blank" rel="noreferrer">매물 원문<ArrowUpRight size={14}/></a><button onClick={full && !compared ? onManageCompare : onCompare} aria-pressed={compared}>{compared ? <Check size={15}/> : <Columns3 size={15}/>} {compared ? '비교에 담김' : full ? '비교 목록 관리 (3/3)' : '비교 담기'}</button><button aria-label="매물 링크 복사" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#listing/${l.id}`); notify('매물 링크를 복사했어요.'); } catch { notify('주소 표시줄의 링크를 복사해 주세요.'); } }}><Share2 size={15}/></button></div>
       </header>
@@ -135,7 +136,7 @@ export default function HomeDetails({ listing: l, photo, comparison, commute, pl
       <section id="home-nearby" className="lp-home-section">
         <div className="lp-home-section-heading"><h2>주변 장소</h2></div>
         <div className="lp-nearby-tabs" aria-label="주변 장소 종류">{placeCategories.map(c => <button key={c.id} aria-pressed={category === c.id} onClick={() => onCategory(c.id)}><PlaceIcon category={c.id} size={14}/>{c.label}</button>)}</div>
-        <p className="lp-nearby-source">출처: 카카오 · 공원·공립 작은도서관 자료</p>
+        {sources.length > 0 && <p className="lp-nearby-source">출처: {sources.join(' · ')}</p>}
         <div className="lp-nearby-list" id="home-nearby-places">{visible.map(p => <button key={p.id} data-place-id={p.id} className="lp-nearby-row" aria-label={`${placeCategoryInfo(p.category).label} · ${p.name}, ${p.description}, 도보 ${walkingLabel(p.distanceM)}`} aria-pressed={focusedPlace?.id === p.id} onClick={() => onPlace(p)}>
           <span className={`lp-place-icon is-${p.category}`}><PlaceIcon category={p.category} size={18}/></span>
           <span className="lp-place-copy"><b>{p.name}</b><small>{p.description}</small></span><span className="lp-place-distance">{walkingLabel(p.distanceM)}<small>직선 {distanceLabel(p.distanceM)}</small></span>
@@ -148,8 +149,7 @@ export default function HomeDetails({ listing: l, photo, comparison, commute, pl
           {l.dongMatchStatus !== 'matched' ? <p>매물 위치 미확인</p> : <>
             {loading && <p className="is-loading">주변 생활시설을 불러오는 중…</p>}
             {empty.length > 0 && <p>{empty.map(c => c.label).join('·')}: 반경 1km 내 결과 없음</p>}
-            {failures.length > 0 && <div className="lp-nearby-error"><p>{failures.map(c => c.label).join('·')} 조회 실패</p><button onClick={onRetryNearby}>다시 조회</button></div>}
-            {!visible.length && !relevant.length && <p>주변 장소 자료 없음</p>}
+            {!visible.length && !loading && !empty.length && <p>표시할 주변 장소 자료 없음</p>}
           </>}
         </div>
         <details className="lp-home-method"><summary>거리와 장소의 기준<ChevronDown size={13}/></summary><p>생활시설은 매물 선택 시 제공 위치를 카카오로 보내 조회하며, 반경 1km 안에서 종류별 최대 5곳을 거리순으로 표시합니다. 전체 시설 목록이나 현재 영업 여부를 뜻하지 않아요. 조회 결과는 이 화면에서 15분간 재사용합니다.</p><p>공원은 가까운 도형 3곳, 도서관은 확인한 공립 작은도서관 21곳 중 가까운 3곳입니다. 1km 밖의 장소도 포함해요. 공원 이름·출입구는 미확인으로 구역을 표시합니다. 도보 시간은 직선거리를 분속 75m로 나눠 분 단위로 올림했어요. 횡단보도, 경사, 실제 출입구에 따라 시간이 달라질 수 있어요.</p></details>
@@ -171,7 +171,7 @@ export default function HomeDetails({ listing: l, photo, comparison, commute, pl
 
       <section id="home-facts" className="lp-home-section">
         <div className="lp-home-section-heading"><h2>매물 정보와 비용</h2></div>
-        <dl className="lp-home-data"><div><dt>보증금</dt><dd>{money(l.depositKrw)}{moneyUnit(l.depositKrw)}</dd></div><div><dt>월세</dt><dd>{money(l.monthlyRentKrw)}만원</dd></div><div><dt>관리비</dt><dd>{maintenanceLabel(l)}</dd></div><div className="lp-home-total"><dt>월세 + 관리비</dt><dd>{total === null ? '관리비 확인 필요' : `${money(total)}만원 / 월`}</dd></div><div><dt>면적 · 종류 미확인</dt><dd>{l.areaM2 === null ? '미제공' : `${l.areaM2}㎡`}</dd></div><div><dt>해당 층</dt><dd>{l.floor}</dd></div></dl>
+        <dl className="lp-home-data"><div><dt>보증금</dt><dd>{money(l.depositKrw)}{moneyUnit(l.depositKrw)}</dd></div><div><dt>월세</dt><dd>{money(l.monthlyRentKrw)}만원</dd></div><div><dt>관리비</dt><dd>{maintenanceLabel(l)}</dd></div><div className="lp-home-total"><dt>월세 + 관리비</dt><dd>{total === null ? '합계 미제공' : `${money(total)}만원 / 월`}</dd></div><div><dt>면적 · 종류 미확인</dt><dd>{l.areaM2 === null ? '미제공' : `${l.areaM2}㎡`}</dd></div><div><dt>해당 층</dt><dd>{l.floor}</dd></div></dl>
         <p className="lp-home-note">보증금·전기·가스·수도 등 별도 비용은 월 합계에 포함하지 않았어요.</p>
         <dl className="lp-home-data">
           <div><dt>소재지</dt><dd>성남시 {l.sourceDistrict} {l.legalDong}</dd></div>

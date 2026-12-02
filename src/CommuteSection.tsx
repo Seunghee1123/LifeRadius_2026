@@ -23,12 +23,7 @@ export function routeMinutes(route?: RouteState) {
 export function routeLabel(route?: RouteState) {
   if (!route || route.status === 'loading') return '경로 조회 중…';
   if (route.status === 'unavailable') return '경로 없음';
-  if (route.status === 'error') {
-    if (route.reason === 'unconfigured') return '경로 서비스 설정 필요';
-    if (route.reason === 'rate-limit' || route.reason === 'busy') return '요청 혼잡 · 잠시 후 다시 조회';
-    if (route.reason === 'timeout') return '조회 시간 초과';
-    return '경로 조회 실패';
-  }
+  if (route.status === 'error') return '경로 미제공';
   return route.status === 'walking' ? `도보 ${route.minutes}분` : `약 ${route.minutes}분`;
 }
 
@@ -63,7 +58,7 @@ export default function CommuteSection({ listing, workplace, times, pair, onSett
         <Direction time={times.inbound} route={pair?.inbound} url={commuteRouteUrl(workplace, home)}/>
       </div>
       {(pair?.outbound.status === 'error' || pair?.inbound.status === 'error') && <button className="commute-edit" onClick={retry} disabled={retryBlocked}><RefreshCw size={14}/>경로 다시 조회</button>}
-      <p className="lp-home-note">출발 시각별 시간표로 계산한 예상 시간이에요. 실제 이동 시간은 운행 상황에 따라 달라요.</p>
-    </> : <p className="lp-home-note">광고 주소와 제공 좌표가 달라 이동 시간을 확인할 수 없어요.</p>}
+      <p className="lp-home-note">출발 시각별 시간표로 계산한 예상 시간이에요. 요일별 운행과 실시간 지연은 반영되지 않아요.</p>
+    </> : <p className="lp-home-note">출퇴근 자료 미제공</p>}
   </section>;
 }

@@ -6,6 +6,9 @@ import { adjustableEnvironment, adjustableEnvironmentKeys, defaultEnvironmentPre
 
 // Do not infer room count from ambiguous phrases such as “투룸처럼” or descriptions
 // mentioning both types. Flag only clear conflicts; the source category remains intact.
+export function listingTypeLabel(type: string) {
+  return type.replace(/\s*•\s*/gu, ' · ');
+}
 export function listingTypeConflict({ type, title }: Pick<Listing, 'type' | 'title'>) {
   const source = type.trim().match(/^(원룸|투룸)(?:$|\s|[·•])/u)?.[1];
   if (!source || title.includes(source)) return null;

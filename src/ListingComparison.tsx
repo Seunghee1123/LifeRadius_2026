@@ -110,7 +110,7 @@ export default function ListingComparison({ entries, filters, commuteLimit, comm
               {entries.map(listing => {
                 const route = routes[listing.id]?.outbound;
                 return <td key={listing.id} tabIndex={-1}>
-                  <div role="status" aria-atomic="true"><strong>{listing.dongMatchStatus === 'matched' ? routeLabel(route) : '매물 위치 확인 필요'}</strong>
+                  <div role="status" aria-atomic="true"><strong>{listing.dongMatchStatus === 'matched' ? routeLabel(route) : '매물 위치 미제공'}</strong>
                     {commuteLimit !== null && route?.status !== 'loading' && <LimitMargin
                       balance={remainingCommuteMinutes(route, commuteLimit)} format={minutes => `${minutes}분`} unknown="이동 시간 확인 필요" label={commuteLabel}/>}
                     {route?.status === 'ready' && <small>{route.transfers ? `환승 ${route.transfers}회` : '환승 없음'}</small>}

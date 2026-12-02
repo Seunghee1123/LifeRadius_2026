@@ -90,7 +90,7 @@ export default function DiscoveryResults({ areas, matching, routes, setRoutes, f
   });
   const withinTime = confirmed.filter(route => route.minutes <= Number(minutes)).length;
   const noRoute = checked.filter(route => route.status === 'unavailable').length;
-  const failed = checked.filter(route => route.status === 'error').length;
+  const unavailable = checked.some(route => route.status === 'error');
   const next = nextDiscoveryBatch(queue, routes);
   const retry = nextDiscoveryBatch(queue, routes, true);
   function check(batchToRun: Listing[]) {
@@ -114,7 +114,7 @@ export default function DiscoveryResults({ areas, matching, routes, setRoutes, f
     </header>
     {minutes && !!queue.length && <div className="route-progress">
       <div role="status">{queue.length}개 중 {checked.length}개 조회 · 기준 이내 {withinTime}개{loading ? ' · 조회 중…' : ''}
-        {noRoute > 0 && ` · 경로 없음 ${noRoute}개`}{failed > 0 && ` · 실패 ${failed}개`}</div>
+        {noRoute > 0 && ` · 경로 없음 ${noRoute}개`}</div>
       <progress value={checked.length} max={queue.length} aria-label="매물 경로 조회 진행률"/>
     </div>}
     {!selectedArea && <div className="discovery-grid">{matching.slice(0, visible).map(area => {
@@ -135,19 +135,18 @@ export default function DiscoveryResults({ areas, matching, routes, setRoutes, f
     {!selectedArea && !matching.length && !loading && <p>{!queue.length
       ? '예산·필수 조건에 맞는 동네 없음'
       : !checked.length ? '매물 경로 확인 전'
-      : failed ? '조회 실패 · 다시 조회하거나 시간 제한 조정'
+      : unavailable ? '아직 확인된 경로 없음'
       : '조회한 경로 중 기준 시간 이내 없음'}</p>}
-    {timeLimited && !!retryAt && <p role="status">경로 서비스의 요청 한도에 도달했어요. 잠시 후 다시 조회할 수 있어요.</p>}
     <div className="discovery-actions">
       {!selectedArea && !matching.length && !loading && onRestoreIndividualPreferences && <button type="button" onClick={onRestoreIndividualPreferences}>항목별 설정으로 돌아가기</button>}
       {!selectedArea && !queue.length && onRelaxEnvironment && <button type="button" onClick={onRelaxEnvironment}>생활환경 조건을 선호로 바꾸기</button>}
       {!selectedArea && matching.length > visible && <button type="button" onClick={() => setVisible(n => n + 4)}>동네 더 보기</button>}
-      {minutes && next.length > 0 && <button type="button" className={selectedArea ? 'discovery-check-area' : undefined}
+      {minutes && next.length > 0 && <button type="button" className="route-batch-next"
         disabled={loading || !!retryAt} onClick={() => check(next)}>
         {selectedArea ? '이 동네 매물' : checked.length ? '다음 매물' : '매물'} {next.length}개 경로 확인
       </button>}
       {minutes && retry.length > 0 && <button type="button" disabled={loading || !!retryAt} onClick={() => check(retry)}>
-        {selectedArea ? '이 동네 실패 경로' : '실패한 경로'} {retry.length}개 다시 조회
+        경로 {retry.length}개 다시 조회
       </button>}
       {minutes && queue.length > 0 && !loading && onClearTime && <button type="button" onClick={onClearTime}>{preferTime ? '선호 이동 시간 해제' : '이동 시간 제한 해제'}</button>}
     </div>

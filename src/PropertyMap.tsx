@@ -198,7 +198,12 @@ export default function PropertyMap(props: Props) {
         cleanup = () => { observer.disconnect(); removeMask(); map.remove(); leaf.current = null; };
       }
     };
-    start().catch(() => { if (!disposed) setError(true); });
+    start().catch(() => {
+      if (!disposed) {
+        if (key && !fallback) setFallback(true);
+        else setError(true);
+      }
+    });
     return () => { disposed = true; cleanup(); buttons.current = []; renderMarkers.current = () => {}; };
   }, [key, fallback, retry]);
 
@@ -437,8 +442,8 @@ export default function PropertyMap(props: Props) {
     </div>
     {props.focusedPlace ? <div className="lp-place-popup" role="region" aria-label="선택한 주변 장소"><button className="lp-place-popup-close" onClick={props.onClearPlace} aria-label="주변 장소 설명 닫기"><X size={17}/></button><span>{props.focusedPlace.category === 'park' ? '공원 구역' : props.focusedPlace.category === 'library' ? '공립 작은도서관' : placeCategoryInfo(props.focusedPlace.category).label} · 도보 <b>{walkingLabel(props.focusedPlace.distanceM)}</b> · 직선 {distanceLabel(props.focusedPlace.distanceM)}</span><h3>{props.focusedPlace.name}</h3><p>{props.focusedPlace.positionNote}</p><a href={placeLink(props.focusedPlace)} target="_blank" rel="noreferrer">카카오맵에서 위치 보기<ArrowUpRight size={14}/></a></div> : props.activeListing ? <div className="lp-map-home-note"><button className="lp-map-alternatives" aria-pressed={showOtherHomes} onClick={toggleOtherHomes}><House size={16}/>다른 매물</button><span>반경 500m · 1km</span></div> : <div className="lp-map-context"><Flag size={15}/><span>목적지 <b style={{overflowWrap: 'anywhere'}}>{name}</b></span></div>}
     {!ready && !error && <p className="map-loading" role="status">성남시 월세 지도를 불러오고 있어요.</p>}
-    {parkError && <div className="lp-map-message" role="status">공원 경계를 불러오지 못했어요. 장소 위치와 거리 정보는 확인할 수 있어요.</div>}
-    {tileError && <div className="lp-map-message" role="status">지도 자료를 불러오지 못했어요. 매물 목록은 계속 이용할 수 있어요.</div>}
-    {error && <div className="lp-map-error" role="status"><Layers3 size={28}/><h3>카카오 지도를 불러오지 못했어요</h3><p>등록 도메인 또는 네트워크 상태를 확인해 주세요.</p><button onClick={()=>setRetry((v)=>v+1)}><RotateCcw size={15}/>다시 시도</button><button onClick={()=>setFallback(true)}>OpenStreetMap으로 보기</button></div>}
+    {parkError && <div className="lp-map-message" role="status">공원 경계 자료 미제공</div>}
+    {tileError && <div className="lp-map-message" role="status">지도 배경 자료 미제공</div>}
+    {error && <div className="lp-map-error" role="status"><Layers3 size={28}/><h3>지도 미리보기</h3><button onClick={()=>setRetry((v)=>v+1)}><RotateCcw size={15}/>다시 시도</button></div>}
   </div>;
 }
