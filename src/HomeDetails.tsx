@@ -4,7 +4,7 @@ import CommuteSection, { routeLabel, type CommuteSectionProps } from './CommuteS
 import EnvironmentInformation from './EnvironmentInformation';
 import { PlaceIcon } from './PlaceIcon';
 import { SourceGuide, energyReason, metricValue, overview } from './DongDetails';
-import { advertisedParking, distanceLabel, maintenanceLabel, dongByCode, money, moneyUnit, monthlyTotal, type Listing } from './listings';
+import { advertisedParking, distanceLabel, listingTypeConflict, maintenanceLabel, dongByCode, money, moneyUnit, monthlyTotal, type Listing } from './listings';
 import { fitnessFor, placeCategories, placeCategoryInfo, type NearbyPlace, type PlaceCategory } from './surroundings';
 import { liveCategories, type PlaceSearchResults } from './nearby-places';
 import { walkingLabel } from './walking';
@@ -76,7 +76,7 @@ export default function HomeDetails({ listing: l, photo, comparison, commute, pl
   };
   return <aside className="lp-home-panel" aria-labelledby="home-heading" data-listing-id={l.id}>
     <div className="lp-home-back"><button onClick={onClose}><ArrowLeft size={16}/>상세 닫기</button>{resultPosition&&resultCount?<div className="lp-home-sequence" aria-label="검색 결과 매물 이동"><button onClick={onPrevious} disabled={!onPrevious} aria-label="이전 매물"><ChevronLeft size={16}/></button><span>{resultPosition.toLocaleString()} / {resultCount.toLocaleString()}</span><button onClick={onNext} disabled={!onNext} aria-label="다음 매물"><ChevronRight size={16}/></button></div>:null}<button onClick={onMap} aria-label="선택한 집 주변 지도 보기"><MapPin size={16}/>지도에서 보기</button></div>
-    <nav className="lp-home-jump" aria-label="선택한 집 정보 바로가기">{[{id:'living',label:'생활 비교'},{id:'nearby',label:'주변 장소'},{id:'commute',label:'통학·통근'},{id:'environment',label:'동네 지표'},{id:'facts',label:'매물 정보'}].map(s => <button key={s.id} onClick={() => jump(s.id)}>{s.label}</button>)}</nav>
+    <nav className="lp-home-jump" aria-label="선택한 집 정보 바로가기">{[{id:'living',label:'생활환경'},{id:'commute',label:'출퇴근'},{id:'environment',label:'동네'},{id:'facts',label:'매물'}].map(s => <button key={s.id} onClick={() => jump(s.id)}>{s.label}</button>)}</nav>
     <div className="lp-home-content">
       <header className="lp-home-heading">
         <div className="lp-home-title lp-overview-titlebar">
@@ -121,6 +121,7 @@ export default function HomeDetails({ listing: l, photo, comparison, commute, pl
           })}
         </div>
         {photo}
+        {listingTypeConflict(l) && <p className="lp-location-warning">매물 구조 확인 필요 · 원본 분류 {l.type} / 제목 {listingTypeConflict(l)}</p>}
         <p className="lp-home-description">{l.title}</p>
         <div className="lp-home-actions"><a href={l.sourceUrl} target="_blank" rel="noreferrer">매물 원문<ArrowUpRight size={14}/></a><button onClick={full && !compared ? onManageCompare : onCompare} aria-pressed={compared}>{compared ? <Check size={15}/> : <Columns3 size={15}/>} {compared ? '비교에 담김' : full ? '비교 목록 관리 (3/3)' : '비교 담기'}</button><button aria-label="매물 링크 복사" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#listing/${l.id}`); notify('매물 링크를 복사했어요.'); } catch { notify('주소 표시줄의 링크를 복사해 주세요.'); } }}><Share2 size={15}/></button></div>
       </header>
@@ -134,7 +135,7 @@ export default function HomeDetails({ listing: l, photo, comparison, commute, pl
       <section id="home-nearby" className="lp-home-section">
         <div className="lp-home-section-heading"><h2>주변 장소</h2></div>
         <div className="lp-nearby-tabs" aria-label="주변 장소 종류">{placeCategories.map(c => <button key={c.id} aria-pressed={category === c.id} onClick={() => onCategory(c.id)}><PlaceIcon category={c.id} size={14}/>{c.label}</button>)}</div>
-        <p className="lp-nearby-source">생활시설: 카카오 · 반경 1km · 종류별 가까운 5곳<br/>공원·작은도서관: 가까운 3곳 · 도보 추정 75m/분</p>
+        <p className="lp-nearby-source">출처: 카카오 · 공원·공립 작은도서관 자료</p>
         <div className="lp-nearby-list" id="home-nearby-places">{visible.map(p => <button key={p.id} data-place-id={p.id} className="lp-nearby-row" aria-label={`${placeCategoryInfo(p.category).label} · ${p.name}, ${p.description}, 도보 ${walkingLabel(p.distanceM)}`} aria-pressed={focusedPlace?.id === p.id} onClick={() => onPlace(p)}>
           <span className={`lp-place-icon is-${p.category}`}><PlaceIcon category={p.category} size={18}/></span>
           <span className="lp-place-copy"><b>{p.name}</b><small>{p.description}</small></span><span className="lp-place-distance">{walkingLabel(p.distanceM)}<small>직선 {distanceLabel(p.distanceM)}</small></span>
@@ -144,11 +145,11 @@ export default function HomeDetails({ listing: l, photo, comparison, commute, pl
           {showAllPlaces ? '접기' : `주변 장소 ${matching.length - nearbyPageSize}곳 더보기`}<ChevronDown size={15}/>
         </button>}
         <div className="lp-nearby-status" aria-live="polite">
-          {l.dongMatchStatus !== 'matched' ? <p>제공 위치 확인이 필요해 주변 조회를 보류했어요.</p> : <>
+          {l.dongMatchStatus !== 'matched' ? <p>매물 위치 미확인</p> : <>
             {loading && <p className="is-loading">주변 생활시설을 불러오는 중…</p>}
-            {empty.length > 0 && <p>{empty.map(c => c.label).join('·')}: 반경 1km 내 검색 결과가 없어요.</p>}
-            {failures.length > 0 && <div className="lp-nearby-error"><p>{failures.map(c => c.label).join('·')} 정보를 불러오지 못했어요.</p><button onClick={onRetryNearby}>다시 조회</button></div>}
-            {!visible.length && !relevant.length && <p>이 위치에 연결된 장소 자료가 없어요.</p>}
+            {empty.length > 0 && <p>{empty.map(c => c.label).join('·')}: 반경 1km 내 결과 없음</p>}
+            {failures.length > 0 && <div className="lp-nearby-error"><p>{failures.map(c => c.label).join('·')} 조회 실패</p><button onClick={onRetryNearby}>다시 조회</button></div>}
+            {!visible.length && !relevant.length && <p>주변 장소 자료 없음</p>}
           </>}
         </div>
         <details className="lp-home-method"><summary>거리와 장소의 기준<ChevronDown size={13}/></summary><p>생활시설은 매물 선택 시 제공 위치를 카카오로 보내 조회하며, 반경 1km 안에서 종류별 최대 5곳을 거리순으로 표시합니다. 전체 시설 목록이나 현재 영업 여부를 뜻하지 않아요. 조회 결과는 이 화면에서 15분간 재사용합니다.</p><p>공원은 가까운 도형 3곳, 도서관은 확인한 공립 작은도서관 21곳 중 가까운 3곳입니다. 1km 밖의 장소도 포함해요. 공원 이름·출입구는 미확인으로 구역을 표시합니다. 도보 시간은 직선거리를 분속 75m로 나눠 분 단위로 올림했어요. 횡단보도, 경사, 실제 출입구에 따라 시간이 달라질 수 있어요.</p></details>
@@ -160,7 +161,7 @@ export default function HomeDetails({ listing: l, photo, comparison, commute, pl
         <div className="lp-home-section-heading lp-home-neighborhood-heading"><h2>동네 지표</h2><button type="button" onClick={onNeighborhoodGuide}>지표와 순위 읽는 법</button></div>
         {dong ? <><p className="lp-home-intro"><MapPin size={13}/>{dong.dong} · 행정동 기준</p>
           <div className="lp-home-metrics lp-home-six-metrics">{overview(dong, commute.workplace).map(({key, title, icon: Icon, value, detail}) => <div key={key}>
-            <span><Icon size={16}/>{title}</span><strong>{key === 'commute' ? commuteSummary : value}</strong><small>{detail}</small>
+            <span><Icon size={16}/>{title}</span><strong>{key === 'commute' ? commuteSummary : value}</strong><details className="lp-metric-basis"><summary aria-label={title+' 기준'}>ⓘ</summary><small>{detail}</small></details>
           </div>)}</div>
           <p className="lp-home-note">공원 점수와 동네 더위는 {dong.dong} 전체의 통계예요. 집에서 가까운 공원까지의 거리는 ‘주변 장소’에서 확인하세요.</p>
           <details className="lp-home-method"><summary><Wallet size={15}/>에너지<ChevronDown size={13}/></summary><strong>{metricValue(dong, 'energy')}</strong><p>{dong.metrics.energy.value === null ? energyReason(dong) : `단독주택 ${dong.metrics.energy.matched_building_n.toLocaleString()}채의 전기·가스 사용량을 33㎡에 배분한 비용 중앙값입니다.`} 실제 청구액은 집과 사용량에 따라 달라요.</p></details>

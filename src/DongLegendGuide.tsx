@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { Dong } from './dong-data';
-import { layerLabel, percent, type DongLayer } from './dong-layers';
+import { layerLabel, type DongLayer } from './dong-layers';
 
 const descriptions: Record<DongLayer, { title: string; reading: string; method: string }> = {
   commute: {
@@ -10,7 +10,7 @@ const descriptions: Record<DongLayer, { title: string; reading: string; method: 
   },
   park: {
     title: '공원·녹지 지표 읽는 법',
-    reading: '진한 초록일수록 공원환경 종합점수가 높아요. 지도에서 ‘공원 경계’를 켜면 선정 공원의 위치와 범위를 볼 수 있어요. 공원·조성녹지 면적 비율은 동네 상세에서 확인할 수 있어요.',
+    reading: '진할수록 점수 높음',
     method: '행정동별 공원환경 종합점수예요. 집에서 가까운 공원까지의 거리는 매물 상세에 따로 표시해요.',
   },
   culture: {
@@ -61,6 +61,7 @@ export default function DongLegendGuide({ layer, dong, onOpenGuide }: {
       <button type="button" onClick={onOpenGuide}>지표와 데이터 안내</button>
     </div>
     <p>{reading}</p>
+    <details><summary>자세히</summary>
     {dong && heatValue !== undefined && <p className="dm-legend-example">
       <strong>{dong.dong} {layerLabel(heatValue, 'heat')}</strong>는 등급을 매긴 면적을 100㎡로 환산했을 때 약 {heatValue.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}㎡가 10등급이라는 뜻이에요.
     </p>}
@@ -69,8 +70,9 @@ export default function DongLegendGuide({ layer, dong, onOpenGuide }: {
       <dd>{method}</dd>
       {rank && dong && <>
         <dt>성남시 전체에서의 순위</dt>
-        <dd>{dong.dong}은 {rank.reference_n}개 행정동 중 <strong>{rank.tie_count > 1 ? '공동 ' : ''}{rank.better_count + 1}위(상위 {percent(rank.top_pct)})</strong>예요. {layer === 'heat' ? '10등급 면적 비율이 낮은 순' : '공원환경 종합점수가 높은 순'}으로 비교한 결과예요.</dd>
+        <dd>{dong.dong}은 {rank.reference_n}개 행정동 중 <strong>{rank.tie_count > 1 ? '공동 ' : ''}{rank.better_count + 1}위</strong>예요. {layer === 'heat' ? '10등급 면적 비율이 낮은 순' : '공원환경 종합점수가 높은 순'}으로 비교한 결과예요.</dd>
       </>}
     </dl>
+    </details>
   </section>;
 }

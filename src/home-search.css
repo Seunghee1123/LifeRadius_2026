@@ -222,3 +222,85 @@
   .home-search { padding-bottom:9px; }
   .home-search-actions { margin-top:4px; }
 }
+
+/* Presentation QA: Korean wrapping, readable chips and inline explanations. */
+body { word-break: keep-all; overflow-wrap: break-word; }
+.browse-navigation .browse-intro-tab:not([aria-current=page]) { font-weight: 620; }
+.home-criteria-footer { align-items: center; }
+.home-criteria-footer .home-criteria-advanced { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; border: 1px solid #84a892; border-radius: 8px; padding: 6px 11px; color: #245c47; font-weight: 690; font-size: .875rem; }
+.home-criteria-footer .home-criteria-advanced:hover { background: #ebf3ed; }
+.criterion-popover { position: fixed; inset: auto; width: min(264px, calc(100vw - 24px)); margin: 0; padding: 12px; border-radius: 10px; border: 1px solid #9bb8a5; background: #fff; color: #183b30; box-shadow: 0 8px 28px #23403233; font-size: 14px; }
+.criterion-popover:popover-open { display: grid; gap: 5px; }
+.criterion-popover button { justify-self: start; text-decoration: underline; min-height: 32px; }
+.lp-results-panel .browse-condition-chips { flex: 0 0 auto; flex-wrap: wrap; overflow: visible; align-items: flex-start; }
+.lp-results-panel .browse-condition-chips button { white-space: normal; text-align: left; max-width: 100%; min-height: 25px; font-size: 12px; }
+.lp-results-panel .browse-condition-chips button svg { flex: none; }
+.browse-card .browse-open { align-items: start; }
+.browse-card .card-environment { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; overflow-wrap: break-word; }
+.listing-criterion-chip { display: inline-flex; flex-wrap: wrap; gap: 0 4px; align-items: center; min-height: 22px; border-radius: 6px; padding: 2px 5px; font-size: 12px; background: #f0f5f0; }
+.listing-criterion-chip svg { color: #245c47; flex: none; }
+.browse-copy .card-fit { display: inline-flex; align-items: center; gap: 4px; }
+.browse-copy .browse-description { color: #6b6255; }
+.browse-card .browse-price { font-size: 18px; }
+.browse-card .browse-location, .browse-card .card-commute { font-size: 14px; }
+.route-progress progress { display: block; width: min(100%, 22rem); margin-top: 6px; height: 7px; accent-color: #245c47; }
+.discovery-criteria-summary { display: flex; flex-wrap: wrap; gap: 5px 10px; font-size: 12px; color: #506459; }
+.lp-list-footer a { display: inline-flex; gap: 4px; align-items: center; color: #245c47; text-decoration: underline; }
+@media (max-width: 760px) {
+  .house-search-fields .region-fields { grid-row: 2; grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid #e1e9e2; }
+  .house-search-fields .location-field { grid-column: 1 / -1; border-right: 0; }
+  .house-search-fields .region-fields > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .house-search-fields .region-fields select { width: 100%; min-width: 0; max-width: none; }
+  .lp-header .browse-navigation button { padding-inline: 3px; justify-content: center; min-width: 0; }
+  .path-picker button { word-break: keep-all; }
+}
+.house-search-form > .home-more-button { margin-top: 4px; min-height: 28px; }
+.lp-home-panel .lp-home-jump > button { font-size: 13px; padding-inline: 3px; }
+@media (max-width: 420px) {
+  .lp-app .lp-header { column-gap: 6px; }
+  .lp-app .lp-header .lp-header-actions { gap: 0; }
+  .lp-app .lp-header .lp-header-actions > button { width: 28px; padding-inline: 0; }
+  .lp-app .lp-header .commute-open > span { display: none; }
+  .lp-app .lp-header .browse-navigation { gap: 4px; }
+  .home-search { padding-bottom: 14px; }
+}
+.home-criteria-tools .home-more-button { text-decoration: underline; }
+@media (max-width: 420px) {
+  .home-criteria-footer > .home-criteria-tools { gap: 4px; flex-wrap: nowrap; }
+  .home-criteria-footer .home-criteria-tools button { font-size: .78rem; padding-inline: 5px; white-space: nowrap; }
+  .house-search-fields>label,.house-search-fields>.region-fields { padding-block: 5px; }
+}
+/* Remaining presentation QA. */
+.home-criterion select { margin-top: auto; }
+.home-criteria-footer .home-criteria-apply[aria-disabled=true] { color: #245c47; background: #edf5ef; border: 1px solid #94b5a0; cursor: not-allowed; }
+.browse-card .browse-copy { --qa-text: #544e49; --qa-secondary: #6b6255; }
+.browse-copy :is(.browse-location,.browse-spec) { color: var(--qa-text); }
+.browse-copy :is(.browse-title,.browse-description) { color: var(--qa-secondary); }
+.browse-card-foot { color: #6b6255; }
+.browse-photo .lp-photo-credit { display: inline-block; font-size: 10px; }
+.lp-map-wrap .lp-destination-compact { padding: 2px 6px; font-size: 13px; }
+.discovery-actions > button { border: 1px solid #84a892; background: #f6faf7; color: #245c47; }
+.discovery-actions > button:hover:not(:disabled) { background: #e1efe5; }
+.discovery-actions > button:disabled { opacity: .6; }
+.discovery-heat > span > small { margin-inline-start: 6px; }
+.lp-home-six-metrics .lp-metric-basis { align-self: flex-start; }
+.lp-home-six-metrics .lp-metric-basis summary { cursor: pointer; list-style: none; min-width: 28px; min-height: 28px; display: grid; place-items: center; }
+.lp-home-six-metrics .lp-metric-basis[open] { align-self: stretch; }
+.lp-header .mobile-chat-slot { display: inline-flex; align-items: center; }
+.lp-header .lc-launch-inline { display: grid; place-items: center; min-width: 30px; min-height: 35px; padding: 3px; color: #245c47; }
+.lp-header .lc-launch-inline svg { width: 17px; height: 17px; }
+.lp-header .lc-launch-inline span { display: none; }
+@media (max-width: 1099px) {
+  .lp-app .lp-main:not(.is-map-view) .browse-sort { position: relative; top: auto; z-index: 0; }
+  .lp-app :is(.browse-sort, .browse-card, .lp-results-panel) { scroll-margin-top: calc(var(--detail-header-height, 64px) + 10px); }
+  .browse-sort .mobile-map-inline { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; text-decoration: none; border: 1px solid #a3beab; padding: 4px 6px; border-radius: 6px; margin-left: 0; color: #245c47; }
+  .lp-app:has(.is-map-view) .lp-map-controls { bottom: max(93px, calc(86px + env(safe-area-inset-bottom))); }
+  .lp-app:has(.is-map-view):has(.lp-place-popup) .lp-map-controls { bottom: max(180px, calc(168px + env(safe-area-inset-bottom))); }
+}
+@media (max-width: 420px) {
+  .lp-header .lc-launch-inline { min-width: 23px; padding: 1px; }
+  .lp-app .lp-header .browse-navigation button { padding-inline: 1px; }
+  .lp-app .lp-header .lp-header-actions > button { width: 25px; }
+  .lp-app .browse-sort { padding-inline: 8px; gap: 4px; }
+  .lp-app .browse-sort select { max-width: 36%; min-width: 0; }
+}

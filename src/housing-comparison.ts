@@ -15,7 +15,7 @@ export const defaultComparisonSettings: ComparisonSettings = {
   energyPct: 100, commuteDays: 20, parkVisits: 8, libraryVisits: 4,
 };
 
-export interface ComparisonRank { topPct: number; referenceN: number }
+export interface ComparisonRank { topPct: number; referenceN: number; position?: number; tied?: boolean }
 
 export function comparisonSpread(values: readonly (number | null)[]) {
   const known = values.filter((value): value is number => value !== null && Number.isFinite(value));
@@ -67,7 +67,7 @@ const energyRanks = rankings(dongs.map(d => d.metrics.energy.value));
 const coolingRanks = rankings(dongs.map(d => d.metrics.heat.regional_cooling.won_per_land100m2_month_average), true);
 
 function existingRank(rank: Percentile | undefined): ComparisonRank | null {
-  return rank ? { topPct: rank.top_pct, referenceN: rank.reference_n } : null;
+  return rank ? { topPct: rank.top_pct, referenceN: rank.reference_n, position: rank.better_count + 1, tied: rank.tie_count > 1 } : null;
 }
 
 function lookup(ranks: Map<number, ComparisonRank>, value: number | null) {

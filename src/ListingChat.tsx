@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, BriefcaseBusiness, ChevronRight, House, Maximize, MessageCircle, MessageSquarePlus, Trees, Wallet, X } from 'lucide-react';
 import { money, moneyUnit, type Listing } from './listings';
@@ -9,6 +10,7 @@ import './listing-chat.css';
 interface Props {
   onOpenListing: (id: string) => void;
   workplace: Workplace;
+  launcherHost?: HTMLElement | null;
 }
 
 type Results = ReturnType<typeof searchChatListings>;
@@ -26,7 +28,7 @@ type Answer = {
 };
 type Turn = { question: string; answer?: Answer };
 
-const welcome = '집을 고를 때 어떤 조건을 가장 먼저 챙기고 싶으세요?';
+const welcome = '어떤 조건이 제일 중요하세요?';
 const priorities = [
   { icon: Wallet, text: '월세가 저렴하면 좋겠어요' },
   { icon: BriefcaseBusiness, text: '직장이 가까우면 좋겠어요' },
@@ -102,7 +104,7 @@ function moreAnswer(previous: Turn[], workplace: Workplace, criteria?: ChatCrite
   return searchAnswer(last.results.criteria, workplace, next);
 }
 
-export default function ListingChat({ onOpenListing, workplace }: Props) {
+export default function ListingChat({ onOpenListing, workplace, launcherHost }: Props) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState('');
@@ -218,10 +220,13 @@ export default function ListingChat({ onOpenListing, workplace }: Props) {
     }
   }
 
-  if (!open) return <button ref={launcher} type="button" className="lc-launch" onClick={() => setOpen(true)}
+  if (!open) {
+    const button = <button ref={launcher} type="button" className={launcherHost ? 'lc-launch-inline' : 'lc-launch'} onClick={() => setOpen(true)}
     aria-label="AI 집 찾기 상담 열기" aria-haspopup="dialog">
     <MessageCircle size={21} aria-hidden="true"/><span className="lc-launch-wide">AI 집 찾기 상담</span><span className="lc-launch-short" aria-hidden="true">상담</span>
-  </button>;
+    </button>;
+    return launcherHost ? createPortal(button, launcherHost) : button;
+  }
 
   return <section className="lc-panel" role="dialog" aria-labelledby="lc-title" tabIndex={-1} ref={panel}>
     <header className="lc-header">
@@ -233,7 +238,7 @@ export default function ListingChat({ onOpenListing, workplace }: Props) {
     </header>
     <div className="lc-log" ref={log} role="log" aria-label="집 찾기 상담 대화" aria-live="polite" aria-relevant="additions text">
       <div className="lc-start">
-        <div className="lc-advisor-bubble"><p>성남에서 지낼 집을 같이 골라봐요.</p><p>{welcome}</p></div>
+        <div className="lc-advisor-bubble"><p>{welcome}</p></div>
         {!turns.length && <div className="lc-examples" aria-label="중요하게 보는 조건">{priorities.map(({ icon: Icon, text }) =>
           <button type="button" key={text} onClick={() => void send(text)}><Icon size={15} aria-hidden="true"/>{text}</button>)}</div>}
       </div>

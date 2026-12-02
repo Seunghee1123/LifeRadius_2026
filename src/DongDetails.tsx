@@ -30,15 +30,19 @@ export function energyReason(d: Dong) {
 const energyDongs = dongs.filter((d) => d.metrics.energy.value !== null);
 const energyBuildings = energyDongs.reduce((n, d) => n + d.metrics.energy.matched_building_n, 0);
 export function entertainmentLabel(d: Dong) {
+  const record = d.metrics.neighborhood.card_middle.Q08;
+  if (d.metrics.neighborhood.count_definition_confirmed && record) {
+    return `유흥주점 ${number(record.mer_cnt_sum, 0)}곳 · 카드 가맹점 기준`;
+  }
   switch (d.metrics.neighborhood.entertainment_record_status) {
     case 'POSITIVE_MER_RECORD':
-      return '유흥주점 기록 있음';
+      return '카드 업종 기록 있음 · 실제 업소 수 미확인';
     case 'ZERO_MER_RECORD':
-      return '유흥주점 집계값 0';
+      return '카드 업종 집계값 0 · 실제 업소 수 미확인';
     case 'NO_SOURCE_ROW':
-      return '유흥주점 원자료 행 없음';
+      return '카드 업종 자료 없음';
     default:
-      return '유흥주점 기록 미확인';
+      return '카드 업종 기록 미확인';
   }
 }
 export function overview(d: Dong, workplace: Workplace, commute?: DongCommute) {
@@ -48,13 +52,13 @@ export function overview(d: Dong, workplace: Workplace, commute?: DongCommute) {
       value: commute ? `직선 ${number(commute.medianKm)}km` : '매물별 조회',
       detail: commute ? `${workplace.name}까지 비아파트 월세 매물 ${commute.homes.length}개의 거리 중앙값` : workplace.name + '까지의 대중교통 경로' },
     { key: 'park', title: mapMetrics.park.name, icon: Trees, value: metricValue(d, 'park'),
-      detail: `공원 점수가 높은 순 · 성남 50개 동 중 상위 ${number(park.percentile.top_pct)}%` },
-    { key: 'culture', title: mapMetrics.culture.name, icon: BookOpen, value: `작은도서관 ${culture.verified_small_library_n}곳`,
+      detail: `공원 점수가 높은 순 · 성남 ${park.percentile.reference_n}개 동 중 ${park.percentile.tie_count > 1 ? '공동 ' : ''}${park.percentile.better_count + 1}위` },
+    { key: 'culture', title: mapMetrics.culture.name, icon: BookOpen, value: `동 안의 공립 작은도서관 ${culture.verified_small_library_n}곳`,
       detail: `확인된 공립 작은도서관 ${culture.verified_subset_total}곳 중 동 안의 수` },
     { key: 'energy', title: mapMetrics.energy.name, icon: Zap, value: metricValue(d, 'energy'),
       detail: energy.value === null ? energyReason(d) : '33㎡ 전기·가스 추정 비용 중앙값' },
     { key: 'heat', title: mapMetrics.heat.name, icon: ThermometerSun, value: metricValue(d, 'heat'),
-      detail: `10등급 면적 비율 기준 · 성남 50개 동 중 낮은 쪽 ${number(heat.percentile.top_pct)}%` },
+      detail: `덜 더운 순 · 성남 ${heat.percentile.reference_n}개 동 중 ${heat.percentile.tie_count > 1 ? '공동 ' : ''}${heat.percentile.better_count + 1}위` },
     { key: 'neighborhood', title: mapMetrics.neighborhood.name, icon: Building2,
       value: `주거지역 ${layerLabel(layerValue(d, 'residential'), 'residential')} · 상업지역 ${layerLabel(layerValue(d, 'commercial'), 'commercial')}`,
       detail: '용도지역 지정 면적 비율' },
@@ -92,7 +96,7 @@ export function DongDetail({ dong, workplace }: { dong: Dong; workplace: Workpla
         </h3>
         <strong>{metricValue(dong, 'park')}</strong>
         <p>
-          공원환경 종합점수 기준 상위 {number(park.percentile.top_pct)}%.
+          성남 {park.percentile.reference_n}개 동 중 {park.percentile.tie_count > 1 ? '공동 ' : ''}{park.percentile.better_count + 1}위 · 공원 점수 내림차순
           점수가 높을수록 상위에 위치해요.
         </p>
         <dl>
@@ -109,7 +113,7 @@ export function DongDetail({ dong, workplace }: { dong: Dong; workplace: Workpla
           <BookOpen />
           문화·여가 접근성
         </h3>
-        <strong>공립 작은도서관 {culture.verified_small_library_n}곳</strong>
+        <strong>동 안의 공립 작은도서관 {culture.verified_small_library_n}곳</strong>
         <p>
           성남시에서 위치를 확인한 공립 작은도서관 {culture.verified_subset_total}곳 중 {dong.dong} 경계 안에
           있는 시설 수예요. 서점·공연장 등의 위치와 매물에서 시설까지의 실제 보행 경로는 미확인 상태예요.
@@ -171,7 +175,7 @@ export function DongDetail({ dong, workplace }: { dong: Dong; workplace: Workpla
         <strong>{metricValue(dong, 'heat')}</strong>
         <p>
           더위 등급을 매긴 면적 중 가장 더운 10등급이 차지하는 비중이에요. 성남시 50개 행정동에서
-          이 비중이 낮은 쪽 {number(heat.percentile.top_pct)}%에 해당해요.
+          성남 {heat.percentile.reference_n}개 동 중 {heat.percentile.tie_count > 1 ? '공동 ' : ''}{heat.percentile.better_count + 1}위 · 덜 더운 순
         </p>
         <dl>
           <dt>자료 조회일</dt>
@@ -207,7 +211,7 @@ export function DongDetail({ dong, workplace }: { dong: Dong; workplace: Workpla
           <dd>{layerLabel(layerValue(dong, 'residential'), 'residential')}</dd>
           <dt>상업지역 지정 면적</dt>
           <dd>{layerLabel(layerValue(dong, 'commercial'), 'commercial')}</dd>
-          <dt>카드 유흥주점 중분류</dt>
+          <dt>주변 업종 · 유흥주점</dt>
           <dd>{entertainmentLabel(dong)}</dd>
         </dl>
         <p>

@@ -6,7 +6,7 @@ import boundary from './snapshot/service-area.json' with { type: 'json' };
 export const serviceAreaPolygons = boundary.coordinates as LonLat[][][];
 export const serviceAreaShade = { color: '#374151', opacity: 0.32 };
 const rings = serviceAreaPolygons.flat();
-const city = L.latLngBounds(rings.flat().map(([lon, lat]) => L.latLng(lat, lon)));
+export const serviceAreaBounds = L.latLngBounds(rings.flat().map(([lon, lat]) => L.latLng(lat, lon)));
 
 // The exterior extends beyond the viewport so dragging stays shaded. Its holes
 // follow the city, independently of map filters and the currently selected home.
@@ -19,8 +19,8 @@ function maskUpdater<T>(point: (lon: number, lat: number) => T, draw: (paths: T[
     const dx = Math.max(east - west, 0.5);
     const dy = Math.max(north - south, 0.5);
     frame = L.latLngBounds([south - dy, west - dx], [north + dy, east + dx]);
-    const coversCity = frame.intersects(city);
-    if (coversCity) frame.extend(city);
+    const coversCity = frame.intersects(serviceAreaBounds);
+    if (coversCity) frame.extend(serviceAreaBounds);
     const w = frame.getWest(), e = frame.getEast(), s = frame.getSouth(), n = frame.getNorth();
     const exterior = [point(w, s), point(w, n), point(e, n), point(e, s)];
     draw(coversCity ? [exterior, ...holes] : [exterior]);

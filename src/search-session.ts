@@ -107,6 +107,12 @@ export function readSearchSession(): SearchSession {
   }
 }
 
+export function clearSearchSession() {
+  try { sessionStorage.removeItem(sessionKey); } catch {
+    // The in-memory controls still reset when storage is unavailable.
+  }
+}
+
 export function saveSearchSession(search: SearchSession) {
   try {
     const environmentPreferences = Object.fromEntries(adjustableEnvironmentKeys.flatMap(key => {

@@ -4,6 +4,16 @@ import { dongs, zoningShare } from './dong-data.ts';
 import { adjustableEnvironment, adjustableEnvironmentKeys, defaultEnvironmentPreference, defaultZoningType, formatEnvironmentLimit, formatZoningShare, isAdjustableEnvironmentKey, zoningTypes,
   type AdjustableEnvironmentKey, type EnvironmentPreference, type EnvironmentRule, type EnvironmentRules, type ZoningType } from './preference-settings.ts';
 
+// Do not infer room count from ambiguous phrases such as “투룸처럼” or descriptions
+// mentioning both types. Flag only clear conflicts; the source category remains intact.
+export function listingTypeConflict({ type, title }: Pick<Listing, 'type' | 'title'>) {
+  const source = type.trim().match(/^(원룸|투룸)(?:$|\s|[·•])/u)?.[1];
+  if (!source || title.includes(source)) return null;
+  const other = source === '원룸' ? '투룸' : '원룸';
+  const explicit = new RegExp(`(?:^|[^가-힣])${other}(?=$|[^가-힣]|입니다|이에요|형(?!태))`, 'u');
+  return explicit.test(title) && !new RegExp(other + '(?:형|급|처럼|크기|같은|느낌|가능|으로|과|또는)', 'u').test(title) ? other : null;
+}
+
 export interface ListingPhoto {
   src: string;
   width: number;
@@ -277,7 +287,7 @@ function environmentConditionValue(listing: Listing, key: EnvironmentKey, zone?:
 
 export function heatRangeLabel(listing: Listing) {
   const rank = heatPercentile(listing);
-  return rank ? `성남 ${rank.reference_n}개 동 중 낮은 쪽 ${rank.top_pct.toLocaleString('ko-KR')}%` : null;
+  return rank ? `성남 ${rank.reference_n}개 동 중 ${rank.tie_count > 1 ? '공동 ' : ''}${rank.better_count + 1}위` : null;
 }
 
 export function environmentPreferenceFor(filters: DetailFilters, key: AdjustableEnvironmentKey) {

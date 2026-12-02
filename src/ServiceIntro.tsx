@@ -77,7 +77,7 @@ export default function ServiceIntro({ focusCriteria, focusCriterion, onBrowse, 
           <p>누군가는 퇴근 후 산책할 수 있는 공원이 가까운 집을, 누군가는 출퇴근이 편리한 집을, 또 누군가는 좋아하는 카페와 문화시설을 가까이에서 즐길 수 있는 집을 원합니다.</p>
           <p>사람마다 살아가는 방식이 다르듯, 좋은 집의 기준도 다릅니다.</p>
           <div className="service-intro-actions">
-            <button type="button" className="service-intro-primary" onClick={jumpToCriteria}>나의 주거 취향 알아보기</button>
+            <button type="button" className="service-intro-primary" onClick={jumpToCriteria}>상세 설정</button>
             <button type="button" className="service-intro-secondary" onClick={onBrowse}>매물 둘러보기</button>
           </div>
         </div>
@@ -116,8 +116,8 @@ export default function ServiceIntro({ focusCriteria, focusCriterion, onBrowse, 
         <p>어떤 형태의 집에 살든, 누구나 자신이 살아갈 환경을 충분히 알고 선택할 수 있는 것.</p>
         <p>그것이 취향세권이 만들고 싶은 변화입니다.</p>
         <div className="service-intro-start" aria-labelledby="intro-criteria">
-          <h3 id="intro-criteria" tabIndex={-1} ref={criteriaHeading}>당신만의 취향세권을 찾아보세요.</h3>
-          <p>항목을 고르고, 나에게 맞는 조건을 설정해 보세요.</p>
+          <h3 id="intro-criteria" tabIndex={-1} ref={criteriaHeading}>나의 집 찾기 기준</h3>
+          <p>항목별 기준 · 필수 여부 · 중요도</p>
           <div className="service-intro-preference-options" role="group" aria-label="중요한 생활환경 항목">
             <label className="commute-preference-toggle">
               <input type="checkbox" checked={commuteSelected} onChange={event => setCommuteSelected(event.currentTarget.checked)} />
@@ -140,15 +140,15 @@ export default function ServiceIntro({ focusCriteria, focusCriterion, onBrowse, 
               </select>
             </label>
             <CommutePreferenceFields preference={preference} requiredByAll={requireAll} onChange={setPreference} />
-            <p className="service-intro-commute-note">설정한 조건과 중요도를 실제 매물 비교에 반영해요.</p>
-            <p className="service-intro-commute-note">{departure} 집에서 출발 · 경로 조회 시 집과 목적지 좌표를 경로 서비스로 보내요.</p>
+            <p className="service-intro-commute-note">설정한 기준·중요도를 매물 비교에 반영</p>
+            <p className="service-intro-commute-note">{departure} 출발 · 시간표 기준</p>
           </div> : null}
           {selectedKeys.map(key => {
             const rule = rules[key];
             return rule && <EnvironmentPreferenceFields key={key} criterion={key} rule={rule} requiredByAll={requireAll}
               onChange={next => setRules(previous => ({ ...previous, [key]: next }))}/>;
           })}
-          {!commuteSelected && !selectedKeys.length && <p>위에서 항목을 고르면 거리·시간·금액과 중요도를 직접 설정할 수 있어요.</p>}
+          {!commuteSelected && !selectedKeys.length && <p>항목을 선택하면 세부 기준 표시</p>}
           {selectedKeys.length > 0 && <p className="service-intro-environment-summary" role="status">
             현재 지역·예산 후보 {environmentCandidates.length.toLocaleString('ko-KR')}곳 중 {conditionScope} 조건을 모두 충족한 매물 {coverage.matched.toLocaleString('ko-KR')}곳 · {conditionScope} 정보 확인 필요 {coverage.unknown.toLocaleString('ko-KR')}곳
             {commuteSelected && <small>이동 시간은 동네 후보에서 확인해요.</small>}
@@ -157,7 +157,7 @@ export default function ServiceIntro({ focusCriteria, focusCriterion, onBrowse, 
           <div className="service-intro-actions">
             <button type="button" className="service-intro-primary" disabled={!canApply}
               onClick={() => onApply(rules, requireAll && hasSelection, commuteSelected ? { workplace: destination, minutes, preference } : undefined)}>
-              이 취향으로 집 찾기
+              조건 적용하기
             </button>
             <button type="button" className="service-intro-secondary" onClick={onBrowse}>매물 둘러보기</button>
           </div>

@@ -110,11 +110,11 @@ function Compare({ entries, workplace, commutes, change, facility, onFacilityCha
       const stats = commutes.get(d.climate_emd_code);
       return stats ? `직선 ${number(stats.medianKm)}km · 매물 ${stats.homes.length}개 중앙값` : '해당 매물 없음';
     } },
-    { name: '공원 점수', render: d => `${metricValue(d,'park')} · 상위 ${number(d.metrics.park.percentile.top_pct)}%` },
+    { name: '공원', render: d => `${metricValue(d,'park')} · ${d.metrics.park.percentile.tie_count > 1 ? '공동 ' : ''}${d.metrics.park.percentile.better_count + 1}위` },
     { name: '공원·조성녹지 면적 비중', render: d => percent(d.metrics.park.mapped_created_green_pct) },
     { name: '문화·여가 접근성 · ' + cultureFacilityLabel(facility), render: d => <CultureValue dong={d} facility={facility}/> },
     { name: '에너지 부담 · 33㎡ 추정 비용', render: d => d.metrics.energy.value === null ? energyReason(d) : metricValue(d,'energy') },
-    { name: `${mapMetrics.heat.name} · 10등급 면적 비율`, render: d => `${metricValue(d,'heat')} · 낮은 쪽 ${number(d.metrics.heat.percentile.top_pct)}%` },
+    { name: `${mapMetrics.heat.name} · 10등급 면적 비율`, render: d => `${metricValue(d,'heat')} · ${d.metrics.heat.percentile.tie_count > 1 ? '공동 ' : ''}${d.metrics.heat.percentile.better_count + 1}위` },
     { name: `${mapMetrics.neighborhood.name} · 용도지역`, render: d => `주거지역 ${layerLabel(layerValue(d, 'residential'), 'residential')} · 상업지역 ${layerLabel(layerValue(d, 'commercial'), 'commercial')}` },
     { name: '카드 업종 기록 · 유흥주점', render: entertainmentLabel },
 
@@ -217,7 +217,9 @@ export default function NeighborhoodExplorer({ initialDistrict = '전체', workp
   const [previous] = useState<NeighborhoodBrowseState | undefined>(() => history.state?.neighborhoodBrowse);
   const [query, setQuery] = useState(previous?.query ?? '');
   const [district, setDistrict] = useState(previous?.district ?? initialDistrict);
-  const [selectedId, setSelectedId] = useState(previous?.selectedId ?? dongs[0]?.climate_emd_code ?? '');
+  const [selectedId, setSelectedId] = useState(() => previous?.selectedId ??
+    dongs.find(d => (initialDistrict === '전체' || d.district === initialDistrict) && (homeCounts?.get(d.climate_emd_code) ?? 0) > 0)?.climate_emd_code ??
+    dongs[0]?.climate_emd_code ?? '');
   const [metric, setMetric] = useState<MapMetric>(previous?.metric ?? 'park');
   const [facility, setFacility] = useState<CultureFacility>(previous?.facility ?? 'library');
   const commutes = useMemo(() => summarizeCommutes(workplace), [workplace]);
@@ -248,7 +250,7 @@ export default function NeighborhoodExplorer({ initialDistrict = '전체', workp
         onViewHomes(current.climate_emd_code, current.dong);
       }}>
       <House size={16} aria-hidden="true" />
-      {homeCount === 0 ? '현재 조건에 맞는 매물이 없어요'
+      {homeCount === 0 ? '조건에 맞는 매물 없음'
         : checkCommute ? `${current.dong} 이동 시간 확인`
         : `${current.dong} 매물${homeCount === undefined ? '' : ` ${homeCount}개`} 보기`}
     </button>
@@ -349,8 +351,8 @@ export default function NeighborhoodExplorer({ initialDistrict = '전체', workp
           </div>
           <div className="intro-line">
             <div>
-              <h1>성남 동네 지표 비교</h1>
-              <p>지도에서 공원·녹지, 동네 더위 같은 지표를 고르고, 동네를 눌러 자세히 살펴보세요.</p>
+              <h1>성남 동네 환경 비교</h1>
+              <p>지표 선택 → 동네 선택</p>
             </div>
             <div className="snapshot">
               <span className="snapshot-icon">
@@ -438,7 +440,7 @@ export default function NeighborhoodExplorer({ initialDistrict = '전체', workp
                   </span>
                   <span className="dong-name">
                     {d.dong}
-                    <small>{d.district}{homeCounts && ` · ${checkCommute ? '예산·생활환경 후보' : '매물'} ${homeCounts.get(d.climate_emd_code) ?? 0}개`}</small>
+                    <small>{d.district}{!!homeCounts?.get(d.climate_emd_code) && ` · ${checkCommute ? '예산·생활환경 후보' : '매물'} ${homeCounts.get(d.climate_emd_code) ?? 0}개`}</small>
                   </span>
                   <ChevronRight size={16} />
                 </button>

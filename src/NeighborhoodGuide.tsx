@@ -2,8 +2,8 @@ import { Leaf, ThermometerSun, Trees } from 'lucide-react';
 import { heatTitle } from './preference-settings';
 import './neighborhood-guide.css';
 
-export const neighborhoodLabel = '동네 지표 비교';
-export const neighborhoodRankHint = '상위 비율은 성남시 50개 행정동을 지표별로 비교한 순위를 나타내요.';
+export const neighborhoodLabel = '동네 환경 비교';
+export const neighborhoodRankHint = '성남시 50개 행정동 비교 · 1위가 각 지표의 가장 좋은 값';
 
 const metricDescriptions = [
   {
@@ -47,8 +47,8 @@ export function NeighborhoodMethod() {
       <dt>{heatTitle}</dt>
       <dd>1~10등급으로 분류한 면적 중 더위가 가장 심한 10등급 면적의 비율을 계산해요.</dd>
     </dl>
-    <h3>‘상위 9%’는 무슨 뜻인가요?</h3>
-    <p>은행2동의 공원 점수를 예로 들면, 상위 9%는 성남시 50개 행정동 중 5위예요. 공원 점수가 높을수록, 더위가 가장 심한 구역의 비율이 낮을수록 앞에 와요.</p>
+    <h3>순위 기준</h3>
+    <p>공원은 점수가 높은 순, 동네 더위는 가장 더운 구역의 비율이 낮은 순으로 표시합니다. 같은 값에는 공동 순위를 부여합니다.</p>
     <p>동마다 같은 비중으로 비교하고, 값이 같은 동이 여러 곳이면 해당 순위의 가운데를 써요. 각 순위는 해당 지표에만 적용돼요.</p>
   </div>;
 }

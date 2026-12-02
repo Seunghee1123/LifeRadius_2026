@@ -10,7 +10,7 @@ const information = [
     summary: '매일 오가는 직장까지 얼마나 걸리는지',
     daily: '매일 반복되는 출퇴근. 집에서 직장까지 얼마나 걸리는지 살펴보고, 하루에 남는 여유를 생각해 보세요.',
     measure: '선택한 학교나 직장까지 도보와 대중교통으로 걸리는 예상 편도 시간과 환승 횟수를 보여드려요.',
-    scope: '집에서 출발하는 시각과 같은 목적지를 기준으로 비교하세요. 대중교통 시간표로 계산한 예상 시간이므로 실제 운행과 지연 여부도 확인해 주세요.',
+    scope: '시간표 기반 예상 · 실제 운행과 지연은 별도 확인',
   },
   {
     title: adjustableEnvironment.parkNearby.title,
@@ -51,16 +51,15 @@ const information = [
 
 export default function EnvironmentInformation({ introduction = false, focusCriterion }: { introduction?: boolean; focusCriterion?: QuickCriterion }) {
   const entries = <div className={`environment-information-list${introduction ? ' is-introduction' : ''}`}>
-    {information.map(({ title, summary, daily, measure, scope }, index) =>
+    {information.map(({ title, summary, measure, scope }, index) =>
       <details key={title+':'+String(focusCriterion)} id={introduction ? 'criterion-info-'+infoKeys[index] : undefined} open={introduction && (focusCriterion ? focusCriterion === infoKeys[index] : index === 0)}>
         <summary>
           <strong>{title}</strong><span>{summary}</span><ChevronDown size={19} aria-hidden="true"/>
         </summary>
         <div className="environment-explanation">
-          <p>{daily}</p>
           <dl>
-            <dt>어떤 정보인가요?</dt><dd>{measure}</dd>
-            <dt>이렇게 확인해 주세요</dt><dd>{scope}</dd>
+            <dt>기준</dt><dd>{measure}</dd>
+            <dt>주의</dt><dd>{scope}</dd>
           </dl>
         </div>
       </details>

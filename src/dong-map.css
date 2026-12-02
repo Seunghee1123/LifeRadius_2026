@@ -453,3 +453,12 @@
     padding: 7px 5px;
   }
 }
+.dm-bin span { font-size: 12px; }
+.dm-distribution { margin: 10px 0; padding: 8px 10px; border: 1px solid #d7e4da; border-radius: 8px; font-size: 12px; }
+.dm-distribution summary { cursor: pointer; font-weight: 700; color: #245c47; }
+.dm-distribution p { margin: 7px 0; color: #53665a; }
+.dm-distribution ul { list-style: none; display: grid; gap: 5px; margin: 0; padding: 0; }
+.dm-distribution li { display: grid; grid-template-columns: minmax(72px, 1fr) minmax(65px, 2fr) 34px; align-items: center; gap: 7px; }
+.dm-distribution meter { width: 100%; }
+.dm-distribution meter::-webkit-meter-optimum-value { background: var(--bin-color); }
+.dm-distribution meter::-moz-meter-bar { background: var(--bin-color); }

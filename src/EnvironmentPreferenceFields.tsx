@@ -1,3 +1,4 @@
+import { walkingLabel } from './walking';
 import { adjustableEnvironment, defaultZoningType, environmentThresholdOptions, heatScope, preferenceImportance, zoningKeys, zoningScope, zoningTypes,
   type AdjustableEnvironmentKey, type EnvironmentRule } from './preference-settings';
 
@@ -26,7 +27,7 @@ export default function EnvironmentPreferenceFields({ criterion, rule, requiredB
           const threshold = Number(event.currentTarget.value);
           if (options.includes(threshold)) onChange({ ...rule, threshold });
         }}>
-          {options.map(limit => <option key={limit} value={limit}>{criterion === 'mildHeat' && '낮은 쪽 '}{limit.toLocaleString('ko-KR')}{rangeUnit}</option>)}
+          {options.map(limit => <option key={limit} value={limit}>{criterion === 'mildHeat' ? '덜 더운 편 상위 ' + limit + '%' : criterion === 'parkNearby' || criterion === 'libraryNearby' ? `도보 ${walkingLabel(limit)} 이내 · ${limit.toLocaleString('ko-KR')}m` : limit.toLocaleString('ko-KR') + rangeUnit}</option>)}
         </select>
       </label>
       <label>나에게 얼마나 중요한가요?

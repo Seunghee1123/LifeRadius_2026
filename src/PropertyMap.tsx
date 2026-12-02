@@ -6,7 +6,7 @@ import { ArrowUpRight, Building2, Flag, House, Layers3, LocateFixed, Minus, Plus
 import { loadKakaoMaps, type KakaoMap, type KakaoMapsSdk, type KakaoOverlay } from './kakao-maps';
 import { layerColor, layerValue, missingColor, scales } from './dong-layers';
 import { getRegions } from './dong-geography';
-import { addKakaoServiceAreaMask, addLeafletServiceAreaMask } from './service-area';
+import { addKakaoServiceAreaMask, addLeafletServiceAreaMask, serviceAreaBounds } from './service-area';
 import { distanceLabel, dongByCode, money, monthlyTotal, type Listing } from './listings';
 import { defaultZoningType, heatTitle, zoningTitle, type ZoningType } from './preference-settings';
 import { getParkShapes, placeCategories, placeCategoryInfo, placeLink, type NearbyPlace, type PlaceCategory } from './surroundings';
@@ -70,7 +70,7 @@ export default function PropertyMap(props: Props) {
     .map(place => ({ place, container: document.createElement('div') })), [props.nearbyPlaces, props.placeCategory]);
   const renderMarkers = useRef<() => void>(() => {});
   const buttons = useRef<{ ids: string[]; node: HTMLButtonElement }[]>([]);
-  const initialHomeId = useRef(props.activeListing?.id);
+  const lastCenteredHome = useRef<{ map: unknown; id: string } | null>(null);
   const fittedResults = useRef<{ map: KakaoMap | L.Map; listings: Listing[] } | null>(null);
   const [ready, setReady] = useState(0);
   const [error, setError] = useState(false);
@@ -205,9 +205,10 @@ export default function PropertyMap(props: Props) {
   const { lat, lon, name } = props.workplace;
   useEffect(() => {
     const flag = document.createElement('span');
-    flag.className = 'lp-destination';
-    flag.textContent = `⚑ ${name}`;
+    flag.className = 'lp-destination lp-destination-compact';
+    flag.textContent = '⚑';
     flag.title = `학교·직장 · ${name}`;
+    flag.setAttribute('aria-label', flag.title);
     Object.assign(flag.style, { maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis' });
     if (kakao.current) {
       const { map, sdk } = kakao.current;
@@ -237,12 +238,14 @@ export default function PropertyMap(props: Props) {
     }
   };
   const centerHome = (home: Listing, recommendation = false) => {
-    const mobile = window.matchMedia('(max-width:1099px)').matches;
+    const north = 500 / 111320;
+    const east = north / Math.cos(home.lat * Math.PI / 180);
+    const box = L.latLngBounds([home.lat - north, home.lon - east], [home.lat + north, home.lon + east]);
     const smooth = recommendation && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (leaf.current) {
       const map = leaf.current;
       const point = L.latLng(home.lat, home.lon);
-      const neighborhoodZoom = mobile ? 14 : 15;
+      const neighborhoodZoom = Math.min(17, map.getBoundsZoom(box, false, L.point(44, 60)));
       const zoom = recommendation ? Math.max(map.getZoom(), neighborhoodZoom) : neighborhoodZoom;
       if (recommendation) map.stop();
       if (smooth && map.getZoom() === zoom && map.getBounds().contains(point)) map.panTo(point, { duration: 0.3 });
@@ -251,8 +254,11 @@ export default function PropertyMap(props: Props) {
     if (kakao.current) {
       const { sdk, map } = kakao.current;
       const point = new sdk.LatLng(home.lat, home.lon);
-      const neighborhoodLevel = mobile ? 6 : 5;
-      const level = recommendation ? Math.min(map.getLevel(), neighborhoodLevel) : neighborhoodLevel;
+      const bounds = new sdk.LatLngBounds();
+      bounds.extend(new sdk.LatLng(box.getSouth(), box.getWest()));
+      bounds.extend(new sdk.LatLng(box.getNorth(), box.getEast()));
+      if (!recommendation) { map.setBounds(bounds, 32, 22, 28, 22); return; }
+      const level = Math.min(map.getLevel(), 4);
       if (smooth && map.getLevel() === level) map.panTo(point);
       else {
         map.setCenter(point);
@@ -263,16 +269,31 @@ export default function PropertyMap(props: Props) {
   useEffect(() => {
     const map = kakao.current?.map ?? leaf.current;
     if (!map || !host.current?.clientWidth || !host.current.clientHeight) return;
-    const previous = fittedResults.current;
-    const items = props.listings;
-    if (props.preserveViewport && previous?.map === map) return;
-    if (previous?.map === map && previous.listings.length === items.length && previous.listings.every((item, i) => item === items[i])) return;
-    fittedResults.current = { map, listings: items };
     const home = refs.current.activeListing;
-    if (home && refs.current.focusRequest?.listingId === home.id) return;
-    if (previous?.map !== map && home && home.id === initialHomeId.current) centerHome(home);
-    else if (previous?.map !== map || !home) fitListings(items);
-  }, [props.listings, props.focusRequest, props.preserveViewport, ready]);
+    if (home) {
+      if (lastCenteredHome.current?.map === map && lastCenteredHome.current.id === home.id) return;
+      lastCenteredHome.current = { map, id: home.id };
+      if (refs.current.focusRequest?.listingId !== home.id) centerHome(home);
+      return;
+    }
+    const previous = fittedResults.current;
+    const returningFromHome = lastCenteredHome.current !== null;
+    lastCenteredHome.current = null;
+    const items = props.listings;
+    if (props.preserveViewport && previous?.map === map && !returningFromHome) return;
+    if (!returningFromHome && previous?.map === map && previous.listings.length === items.length && previous.listings.every((item, i) => item === items[i])) return;
+    fittedResults.current = { map, listings: items };
+    if (previous?.map !== map) {
+      if (leaf.current) leaf.current.fitBounds(serviceAreaBounds, { padding: [14, 16], animate: false });
+      if (kakao.current) {
+        const { map, sdk } = kakao.current;
+        const bounds = new sdk.LatLngBounds();
+        bounds.extend(new sdk.LatLng(serviceAreaBounds.getSouth(), serviceAreaBounds.getWest()));
+        bounds.extend(new sdk.LatLng(serviceAreaBounds.getNorth(), serviceAreaBounds.getEast()));
+        map.setBounds(bounds, 16, 14, 16, 14);
+      }
+    } else fitListings(items);
+  }, [props.listings, props.activeListing?.id, props.focusRequest, props.preserveViewport, ready]);
   useEffect(() => {
     for (const entry of buttons.current) entry.node.setAttribute('aria-pressed', String(entry.ids.includes(props.selectedId ?? '')));
   }, [props.selectedId]);
@@ -319,7 +340,7 @@ export default function PropertyMap(props: Props) {
       if (kakao.current) { const { sdk, map } = kakao.current; overlays.push(new sdk.Circle({ map, center: new sdk.LatLng(home.lat, home.lon), radius, strokeWeight: 1.5, strokeColor: '#496d63', strokeOpacity: .5, strokeStyle: 'dash', fillColor: '#6d9c85', fillOpacity: radius === 1000 ? .04 : .05, zIndex: 1 })); }
       if (local) L.circle([home.lat, home.lon], { radius, color: '#496d63', weight: 1.5, opacity: .5, dashArray: '5 5', fillColor: '#6d9c85', fillOpacity: .04, interactive: false }).addTo(local);
     }
-    const selected = document.createElement('button'); selected.type = 'button'; selected.className = 'lp-home-marker'; selected.textContent = `선택한 집 · ${markerLabel(home)}`; selected.setAttribute('aria-label', `${home.legalDong} 선택한 집 위치`); selected.onclick = () => refs.current.onClearPlace();
+    const selected = document.createElement('button'); selected.type = 'button'; selected.className = 'lp-home-marker'; selected.textContent = '선택한 집'; selected.setAttribute('aria-label', `${home.legalDong} 선택한 집 위치`); selected.onclick = () => refs.current.onClearPlace();
     marker(home.lat, home.lon, selected, 30);
     for (const {place, container} of placeMarkers) {
       marker(place.lat, place.lon, container, place.id === props.focusedPlace?.id ? 40 : 15);
@@ -390,7 +411,7 @@ export default function PropertyMap(props: Props) {
         </button>, container, place.id);
     })}
     {props.activeListing ? <div className="lp-poi-filters" aria-label="주변 장소 지도 필터">{placeCategories.map(c => <button key={c.id} aria-pressed={props.placeCategory === c.id} onClick={() => props.onCategory(c.id)}><PlaceIcon category={c.id} size={15}/>{c.label}</button>)}</div> : <div className="lp-map-layers" aria-label="지도 레이어">
-      {([{id:'homes',label:'매물 지도',icon:House},{id:'park',label:'공원 점수',icon:Trees},{id:'heat',label:heatTitle,icon:ThermometerSun},{id:'energy',label:'에너지',icon:Zap}] as const).map((l) => <button key={l.id} aria-pressed={layer === l.id} onClick={() => setLayer(l.id)}><l.icon size={15}/>{l.label}</button>)}
+      {([{id:'homes',label:'매물 지도',icon:House},{id:'park',label:'공원',icon:Trees},{id:'heat',label:heatTitle,icon:ThermometerSun},{id:'energy',label:'에너지',icon:Zap}] as const).map((l) => <button key={l.id} aria-pressed={layer === l.id} onClick={() => setLayer(l.id)}><l.icon size={15}/>{l.label}</button>)}
       {props.zoning && <button type="button" aria-pressed={layer === 'zoning'} onClick={() => setLayer('zoning')}><Building2 size={15}/>{zoningTitle}</button>}
     </div>}
     {layer !== 'homes' && !props.activeListing && <div className="lp-layer-legend" aria-live="polite">
@@ -403,7 +424,7 @@ export default function PropertyMap(props: Props) {
         <span><i style={{background: missingColor}}/>자료 없음</span>
         <small>33㎡ 전기·가스 추정 비용 중앙값 · 원/월</small>
       </> : <>
-        <span><i style={{background:'#4e8665'}}/>{layer === 'heat' ? '낮은 쪽' : '상위'} 25% 이내</span><span><i style={{background:'#a5bd85'}}/>{layer === 'heat' ? '낮은 쪽' : '상위'} 25% 초과~60%</span><span><i style={{background:'#e8b783'}}/>그 외</span>
+        <span><i style={{background:'#4e8665'}}/>{layer === 'heat' ? '덜 더운 편 상위' : '상위'} 25% 이내</span><span><i style={{background:'#a5bd85'}}/>{layer === 'heat' ? '덜 더운 편 상위' : '상위'} 25% 초과~60%</span><span><i style={{background:'#e8b783'}}/>그 외</span>
         <small>성남 50개 동 · {layer === 'park' ? '공원 점수가 높은 순' : '10등급 면적 비율이 낮은 순'}</small>
         {layer === 'heat' && props.heatCondition && <small>{props.heatCondition}</small>}
         <button type="button" onClick={props.onNeighborhoodGuide}>지표와 순위 읽는 법</button>
@@ -414,7 +435,7 @@ export default function PropertyMap(props: Props) {
       <button onClick={()=>zoom(1)} aria-label="지도 확대" title="확대"><Plus size={19}/></button>
       <button onClick={()=>zoom(-1)} aria-label="지도 축소" title="축소"><Minus size={19}/></button>
     </div>
-    {props.focusedPlace ? <div className="lp-place-popup" role="region" aria-label="선택한 주변 장소"><button className="lp-place-popup-close" onClick={props.onClearPlace} aria-label="주변 장소 설명 닫기"><X size={17}/></button><span>{props.focusedPlace.category === 'park' ? '공원 구역' : props.focusedPlace.category === 'library' ? '공립 작은도서관' : placeCategoryInfo(props.focusedPlace.category).label} · 도보 <b>{walkingLabel(props.focusedPlace.distanceM)}</b> · 직선 {distanceLabel(props.focusedPlace.distanceM)}</span><h3>{props.focusedPlace.name}</h3><p>{props.focusedPlace.positionNote}</p><a href={placeLink(props.focusedPlace)} target="_blank" rel="noreferrer">카카오맵에서 위치 보기<ArrowUpRight size={14}/></a></div> : props.activeListing ? <div className="lp-map-home-note"><button className="lp-map-alternatives" aria-pressed={showOtherHomes} onClick={toggleOtherHomes}><House size={16}/>다른 매물</button><span>반경 500m · 1km</span></div> : <div className="lp-map-context"><Flag size={15}/><span>목적지 <b style={{overflowWrap: 'anywhere'}}>{name}</b></span><small>매물을 선택하면 통학·통근 시간을 확인할 수 있어요</small></div>}
+    {props.focusedPlace ? <div className="lp-place-popup" role="region" aria-label="선택한 주변 장소"><button className="lp-place-popup-close" onClick={props.onClearPlace} aria-label="주변 장소 설명 닫기"><X size={17}/></button><span>{props.focusedPlace.category === 'park' ? '공원 구역' : props.focusedPlace.category === 'library' ? '공립 작은도서관' : placeCategoryInfo(props.focusedPlace.category).label} · 도보 <b>{walkingLabel(props.focusedPlace.distanceM)}</b> · 직선 {distanceLabel(props.focusedPlace.distanceM)}</span><h3>{props.focusedPlace.name}</h3><p>{props.focusedPlace.positionNote}</p><a href={placeLink(props.focusedPlace)} target="_blank" rel="noreferrer">카카오맵에서 위치 보기<ArrowUpRight size={14}/></a></div> : props.activeListing ? <div className="lp-map-home-note"><button className="lp-map-alternatives" aria-pressed={showOtherHomes} onClick={toggleOtherHomes}><House size={16}/>다른 매물</button><span>반경 500m · 1km</span></div> : <div className="lp-map-context"><Flag size={15}/><span>목적지 <b style={{overflowWrap: 'anywhere'}}>{name}</b></span></div>}
     {!ready && !error && <p className="map-loading" role="status">성남시 월세 지도를 불러오고 있어요.</p>}
     {parkError && <div className="lp-map-message" role="status">공원 경계를 불러오지 못했어요. 장소 위치와 거리 정보는 확인할 수 있어요.</div>}
     {tileError && <div className="lp-map-message" role="status">지도 자료를 불러오지 못했어요. 매물 목록은 계속 이용할 수 있어요.</div>}

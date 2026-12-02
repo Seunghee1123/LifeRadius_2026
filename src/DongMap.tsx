@@ -3,7 +3,7 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 import { BookOpen, LocateFixed, Minus, Plus, Trees, Flag } from 'lucide-react';
 import { dongs, libraries, type Library } from './dong-data';
 import DongLegendGuide from './DongLegendGuide';
-import { layerColor, layerLabel, layerValue, scales, missingColor, type CharacterLayer, type DongCommute, type DongLayer, type MapMetric } from './dong-layers';
+import { layerColor, layerDistribution, layerLabel, layerValue, scales, missingColor, type CharacterLayer, type DongCommute, type DongLayer, type MapMetric } from './dong-layers';
 import { money } from './listings';
 import {
   getParks,
@@ -590,7 +590,7 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
           공원 도형을 읽는 중…
         </p>
       )}
-      {boundariesOnly ? <p className="dm-layer-status">지도에서 동네를 선택하면 위에 시설까지의 거리가 표시돼요.</p> : <>
+      {boundariesOnly ? <p className="dm-layer-status">동네 선택 → 가까운 시설 거리</p> : <>
       <div className="dm-legend" aria-label={info.label + ' 범례'}>
         <div className="dm-legend-title">
           <strong>{info.label}</strong>
@@ -613,6 +613,12 @@ export default function DongMap({ metric, commutes, selectedId, visibleIds, onSe
             </div>
           )}
         </div>
+        <details className="dm-distribution">
+          <summary>동별 분포 보기</summary>
+          <p>성남시 전체 {dongs.length}개 동 · 현재 지도 지표</p>
+          <ul>{layerDistribution(dongs.map(d => layerValue(d, layer, commutes.get(d.climate_emd_code))), layer).map(bin =>
+            <li key={bin.label}><span>{bin.label}</span><meter min={0} max={Math.max(dongs.length, 1)} value={bin.count} aria-hidden="true" style={{'--bin-color': bin.color} as import('react').CSSProperties}/><b>{bin.count}곳</b></li>)}</ul>
+        </details>
         {current && <p className="dm-selected-value" aria-live="polite"><b>{current.dong}</b>
           {layerLabel(layerValue(current, layer, selectedCommute), layer)}
         </p>}

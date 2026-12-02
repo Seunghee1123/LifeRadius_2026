@@ -73,6 +73,7 @@ function monthlyCommuteCell(home: Home, days: number): Cell {
 
 function rankCell(rank: Summary['parkRank'], unit: string, basis: string): Cell {
   if (!rank) return { value: null, note: '비교할 원자료 없음' };
+  if (rank.position !== undefined) return { value: `${rank.tied ? '공동 ' : ''}${rank.position}위`, note: `성남 ${rank.referenceN}${unit} 중 · ${basis}` };
   let value = '중간';
   if (rank.topPct < 50) value = `상위 ${quantity.format(rank.topPct)}%`;
   if (rank.topPct > 50) value = `하위 ${quantity.format(100 - rank.topPct)}%`;
@@ -130,8 +131,8 @@ function comparisonGroups(tab: Tab, settings: ComparisonSettings): Group[] {
     { label: '월 도서관 이동 시간', read: h => timeCell(h.metrics.monthlyLibraryMinutes, `도보 왕복 · 월 ${settings.libraryVisits}회`) },
   ] : [
     libraryWalk,
-    { label: '공립 작은도서관', read: h => measure(h.metrics.dong?.metrics.culture.verified_small_library_n, '곳', `${dongName(h.listing)} · 성남시 위치 확인 목록 기준`) },
-    { label: '등록 체력단련장', read: h => measure(fitnessFor(h.listing).length, '건', `${h.listing.legalDong} 법정동 등록 자료`) },
+    { label: '동 안의 공립 작은도서관', read: h => measure(h.metrics.dong?.metrics.culture.verified_small_library_n, '곳', `${dongName(h.listing)} · 성남시 위치 확인 목록 기준`) },
+    { label: '등록 체력단련장', read: h => measure(fitnessFor(h.listing).length, '곳', `${h.listing.legalDong} 법정동 등록 자료`) },
   ];
   const energy: Row[] = regional ? [
     { label: '에너지 비용', read: h => rankCell(h.metrics.energyRank, '개 행정동', '33㎡ 기준 비용이 낮은 순') },
@@ -143,16 +144,14 @@ function comparisonGroups(tab: Tab, settings: ComparisonSettings): Group[] {
     { label: '월세 + 에너지 추정액', emphasis: true, read: h => won(h.metrics.rentEnergyWon, '별도 관리비 제외') },
   ] : [
     energyBase,
-    { label: '전기 사용량', read: h => measure(h.metrics.electricKwh, ' kWh', '33㎡ 배분량') },
-    { label: '도시가스 사용량', read: h => measure(h.metrics.gasMj, ' MJ', '33㎡ 배분량') },
   ];
   const heat: Row[] = regional ? [
     { label: '동네 더위 · 10등급 면적 비율', read: h => rankCell(h.metrics.heatRank, '개 행정동', '10등급 면적 비율이 낮은 순') },
     { label: '열완화 환경 편익', read: h => rankCell(h.metrics.coolingRank, '개 행정동', '토지 100㎡당 환경 편익이 높은 순') },
   ] : [heatShare];
   return [
-    { title: '통학·통근 시간', rows: commute }, { title: '공원·녹지 환경', rows: parks },
-    { title: '문화·여가 접근성', rows: culture }, { title: '에너지 부담', rows: energy },
+    { title: '출퇴근', rows: commute }, { title: '공원', rows: parks },
+    { title: '문화·여가', rows: culture }, { title: '에너지', rows: energy },
     { title: '동네 더위', rows: heat }, { title: zoningTitle, rows: neighborhoodRows },
   ];
 }
@@ -204,6 +203,13 @@ function Assumptions({ preferences, onPreferencesChange }: HousingComparisonProp
   </details>;
 }
 
+function EnergyUsage({ homes }: { homes: Home[] }) {
+  return <details className="hc-sources"><summary>에너지 원자료 자세히<ChevronDown size={14} aria-hidden="true"/></summary>
+    <ul>{homes.map(({listing,metrics}) => <li key={listing.id}>{houseName(listing)} · 전기 {metrics.electricKwh === null ? '미확인' : quantity.format(metrics.electricKwh)+'kWh'} · 도시가스 {metrics.gasMj === null ? '미확인' : quantity.format(metrics.gasMj)+'MJ'}</li>)}</ul>
+    <p>출처: 33㎡ 기준 배분량</p>
+  </details>;
+}
+
 function Sources({ tab }: { tab: Tab }) {
   return <details className="hc-sources"><summary>자료와 계산 기준<ChevronDown size={14} aria-hidden="true"/></summary>
     <div>
@@ -249,7 +255,7 @@ export default function HousingComparison(props: HousingComparisonProps) {
       {tab === t.id && <>
         {tab === 'monthly' && <Assumptions {...props}/>}
         <MetricRows groups={groups} homes={homes} label={t.label}/>
-        <Sources tab={tab}/>
+        <EnergyUsage homes={homes}/><Sources tab={tab}/>
       </>}
     </div>)}
   </div>;

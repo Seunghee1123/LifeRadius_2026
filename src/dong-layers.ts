@@ -5,10 +5,10 @@ import { formatZoningShare, heatTitle, zoningTitle } from './preference-settings
 import type { Workplace } from './workplace';
 
 export const mapMetrics = {
-  commute: { name: '출퇴근 편의', icon: TrainFront },
-  park: { name: '공원·녹지', icon: Trees },
-  culture: { name: '문화·여가 접근성', icon: BookOpen },
-  energy: { name: '에너지 부담', icon: Zap },
+  commute: { name: '출퇴근', icon: TrainFront },
+  park: { name: '공원', icon: Trees },
+  culture: { name: '문화·여가', icon: BookOpen },
+  energy: { name: '에너지', icon: Zap },
   heat: { name: heatTitle, icon: ThermometerSun },
   neighborhood: { name: zoningTitle, icon: Building2 },
 } as const;
@@ -102,6 +102,19 @@ export function layerValue(dong: Dong, layer: DongLayer, commute?: DongCommute):
     }
     default: return m[layer].value;
   }
+}
+
+export function layerDistribution(values: readonly (number | null)[], layer: DongLayer) {
+  const { limits, bins, colors, missing } = scales[layer];
+  const shown = bins.map((label, i) => ({ label, color: colors[i], count: 0 }));
+  let unknown = 0;
+  for (const value of values) {
+    if (value === null) { unknown++; continue; }
+    const index = limits.findIndex(limit => value < limit);
+    shown[index === -1 ? shown.length - 1 : index].count++;
+  }
+  if (unknown) shown.push({ label: missing ?? '자료 없음', color: missingColor, count: unknown });
+  return shown;
 }
 
 export function layerColor(value: number | null, layer: DongLayer) {

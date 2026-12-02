@@ -6,7 +6,7 @@ export const preferenceImportance = [
 
 export type Importance = typeof preferenceImportance[number]['value'];
 
-import { walkingMetersPerMinute } from './walking.ts';
+import { walkingMetersPerMinute, walkingLabel } from './walking.ts';
 
 export const quickWalkingLimits = [3, 5, 7, 10, 15, 20, 25, 30].map(minutes => minutes * walkingMetersPerMinute);
 const distanceLimits = [...new Set([50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, ...quickWalkingLimits])].sort((a,b)=>a-b);
@@ -34,7 +34,7 @@ export const adjustableEnvironment = {
     options: distanceLimits, defaultThreshold: 500, basis: '가장 가까운 공원 경계까지의 직선거리예요.',
   },
   libraryNearby: {
-    title: '문화·여가', cardLabel: '작은도서관', limitName: '작은도서관 직선', rangeUnit: 'm 이내',
+    title: '문화·여가', cardLabel: '문화·여가', limitName: '작은도서관 직선', rangeUnit: 'm 이내',
     label: '작은도서관까지 원하는 거리', requiredLabel: '작은도서관 거리를 필수로 적용',
     options: distanceLimits, defaultThreshold: 750, basis: '가장 가까운 공립 작은도서관까지의 직선거리예요.',
   },
@@ -45,7 +45,7 @@ export const adjustableEnvironment = {
     defaultThreshold: 35000, basis: energyBasis,
   },
   mildHeat: {
-    title: heatTitle, cardLabel: heatTitle, limitName: '더위 지표가 낮은 쪽', rangeUnit: '% 이내',
+    title: heatTitle, cardLabel: heatTitle, limitName: '덜 더운 편 상위', rangeUnit: '% 이내',
     label: '동네 더위 비교 범위', requiredLabel: '동네 더위 범위를 필수로 적용',
     // The former area limit of 10% includes 30 of the 50 neighborhoods in this dataset.
     options: [10, 25, 50, 60, 75, 90, 100], defaultThreshold: 60, basis: heatBasis,
@@ -74,6 +74,11 @@ export function environmentThresholdOptions(key: AdjustableEnvironmentKey, zone:
 }
 
 export function formatEnvironmentLimit(key: AdjustableEnvironmentKey, preference = defaultEnvironmentPreference(key)) {
+  if (key === 'parkNearby' || key === 'libraryNearby') {
+    const target = key === 'parkNearby' ? '공원' : '문화·여가';
+    return `${target} 도보 ${walkingLabel(preference.threshold)} 이내${preference.threshold % walkingMetersPerMinute ? ` (직선 ${preference.threshold.toLocaleString('ko-KR')}m)` : ''}`;
+  }
+  if (key === 'mildHeat') return `동네 더위 · 덜 더운 편 상위 ${preference.threshold}%`;
   const { limitName, rangeUnit } = adjustableEnvironment[key];
   const name = key === 'neighborhoodZoning' ? `${zoningTypes[preference.zone ?? defaultZoningType].label} 지정 면적` : limitName;
   return `${name} ${preference.threshold.toLocaleString('ko-KR')}${rangeUnit}`;
@@ -81,8 +86,8 @@ export function formatEnvironmentLimit(key: AdjustableEnvironmentKey, preference
 
 export function formatZoningShare(value: number | null) {
   if (value === null) return '정보 없음';
-  if (value > 0 && value < 0.01) return '0.01% 미만';
-  return `${value.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}%`;
+  if (value > 0 && value < 0.05) return '0.1% 미만';
+  return `${value.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}%`;
 }
 
 export interface EnvironmentPreference {
